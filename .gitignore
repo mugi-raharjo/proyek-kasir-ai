@@ -1,13 +1,14 @@
 # File rahasia dan konfigurasi lokal
 .env
 
-# Cache python
+# Cache Python
 __pycache__/
 *.pyc
 
-# Lingkungan virtual python
+# Lingkungan virtual Python
 .env/
 venv/
+.venv/
 
 # Pengaturan lokal VS Code
 .vscode/

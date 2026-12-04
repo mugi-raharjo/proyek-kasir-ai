@@ -11,6 +11,7 @@ from database import (
 
 from utils import format_rupiah
 
+from machine_learning.prediksi_produk import prediksi_semua_produk
 
 def analisis_produk_terlaris():
     data_produk = get_data_analisis_produk()
@@ -162,6 +163,15 @@ def analisis_kebutuhan_stok():
 
     data_produk = get_data_penjualan_produk(jumlah_hari)
 
+    
+    daftar_prediksi = prediksi_semua_produk()
+
+    
+    prediksi_produk = {
+        hasil["produk_id"]: hasil["prediksi_penjualan"]
+        for hasil in daftar_prediksi
+    }
+
     lead_time = 3
     safety_stock = 5
 
@@ -178,6 +188,10 @@ def analisis_kebutuhan_stok():
 
         jumlah_pemesanan = max(0, ceil(target_stok - stok))
 
+        prediksi_besok = prediksi_produk.get(
+            produk["produk_id"], 0
+        )
+
         if stok < rop:
             status = "PERLU PESAN ULANG"
         else:
@@ -186,6 +200,7 @@ def analisis_kebutuhan_stok():
         print("\nNama Produk:", produk["nama"])
         print("Stok Saat Ini:", stok)
         print("Rata-rata Penjualan:", round(rata_rata, 2))
+        print("Prediksi Penjualan Besok:", prediksi_besok, "unit")
         print("Reorder Point:", round(rop, 2))
         print("Target Stok:", ceil(target_stok))
         print("Status:", status)

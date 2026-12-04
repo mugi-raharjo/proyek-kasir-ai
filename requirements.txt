@@ -3,3 +3,5 @@ python-dotenv
 pandas
 matplotlib
 fastapi[standard]
+scikit-learn
+mlxtend

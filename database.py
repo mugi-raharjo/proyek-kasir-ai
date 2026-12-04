@@ -502,6 +502,7 @@ def get_data_penjualan_produk(jumlah_hari):
         AND transaksi.tanggal >= %s
         AND transaksi.tanggal < %s
         WHERE produk.aktif = 1
+        AND produk.nama NOT LIKE '%Test%'
         GROUP BY produk.id, produk.nama, produk.stok
         ORDER BY total_terjual DESC
         """,
@@ -514,3 +515,32 @@ def get_data_penjualan_produk(jumlah_hari):
     koneksi.close()
 
     return data_produk
+
+
+def get_data_transaksi_produk():
+    koneksi = get_connection()
+    cursor = koneksi.cursor(dictionary=True)
+
+    try:
+        cursor.execute(
+            """
+            SELECT DISTINCT
+                detail_transaksi.transaksi_id,
+                produk.id AS produk_id,
+                produk.nama
+            FROM detail_transaksi
+            JOIN produk
+            ON detail_transaksi.produk_id = produk.id
+            WHERE produk.aktif = 1
+            AND produk.nama NOT LIKE '%Test%'
+            ORDER BY detail_transaksi.transaksi_id, produk.id
+            """
+        )
+
+        data = cursor.fetchall()
+
+    finally:
+        cursor.close()
+        koneksi.close()
+
+    return data

@@ -9,6 +9,8 @@ from database import (
 
 from analisis_penjualan import menu_analisis
 
+from machine_learning.rekomendasi_produk import buat_rekomendasi
+
 def tampilkan_struk(daftar_barang, total):
     print("\n===== STRUK BELANJA =====")
 
@@ -216,6 +218,29 @@ def input_barang(daftar_barang):
 
     return barang
 
+def tampilkan_rekomendasi_produk():
+    print("\n===== REKOMENDASI PRODUK =====")
+
+    nama_produk = input("Masukkan nama produk: ").strip()
+
+    if not nama_produk:
+        print("Nama produk tidak boleh kosong.")
+        return
+
+    rekomendasi = buat_rekomendasi(nama_produk)
+
+    if not rekomendasi:
+        print("Belum ada rekomendasi untuk produk tersebut.")
+        return
+
+    print(f"\nProduk yang direkomendasikan untuk {nama_produk}:")
+
+    for hasil in rekomendasi:
+        print("\nNama Produk:", hasil["produk"])
+        print("Support:", hasil["support"])
+        print("Confidence:", hasil["confidence"])
+        print("Lift:", hasil["lift"])
+
 def main():
     while True:
         print("\n===== PROGRAM KASIR =====")
@@ -223,7 +248,8 @@ def main():
         print("2. Riwayat transaksi")
         print("3. Detail transaksi")
         print("4. Analisis penjualan")
-        print("5. Keluar")
+        print("5. Rekomendasi produk")
+        print("6. Keluar")
 
         pilihan = input("Pilih menu: ").strip()
 
@@ -304,11 +330,14 @@ def main():
             menu_analisis()
 
         elif pilihan == "5":
+            tampilkan_rekomendasi_produk()
+
+        elif pilihan == "6":
             print("Program kasir ditutup.")
             break
 
         else:
-            print("Pilihan tidak valid. Masukkan 1, 2, 3, 4, atau 5.")
+            print("Pilihan tidak valid. Masukkan 1, 2, 3, 4, 5, atau 6.")
 
 
 if __name__ == "__main__":

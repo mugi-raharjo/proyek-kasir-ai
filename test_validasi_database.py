@@ -18,7 +18,7 @@ def uji_harga_berubah():
     cursor_mock = koneksi_mock.cursor.return_value
 
 
-    cursor_mock.fetchone.return_value = (12000, 9)
+    cursor_mock.fetchone.return_value = (12000, 9, 1)
 
     with patch("database.get_connection", return_value=koneksi_mock):
         try:
@@ -45,7 +45,7 @@ def uji_stok_tidak_cukup():
     cursor_mock = koneksi_mock.cursor.return_value
 
 
-    cursor_mock.fetchone.return_value = (10000, 1)
+    cursor_mock.fetchone.return_value = (10000, 1, 1)
 
     with patch("database.get_connection", return_value=koneksi_mock):
         try:
@@ -72,7 +72,7 @@ def uji_rollback_detail_transaksi():
     cursor_mock = koneksi_mock.cursor.return_value
 
 
-    cursor_mock.fetchone.return_value = (10000, 9)
+    cursor_mock.fetchone.return_value = (10000, 9, 1)
 
 
     cursor_mock.execute.side_effect = [
