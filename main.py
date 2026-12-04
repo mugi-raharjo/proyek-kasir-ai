@@ -1,4 +1,5 @@
 from utils import hitung_subtotal, format_rupiah
+from machine_learning.prediksi_produk import prediksi_semua_produk
 
 from database import (
     get_products,
@@ -241,6 +242,26 @@ def tampilkan_rekomendasi_produk():
         print("Confidence:", hasil["confidence"])
         print("Lift:", hasil["lift"])
 
+def tampilkan_prediksi_penjualan():
+    hasil_prediksi = prediksi_semua_produk()
+
+    print("\n===== PREDIKSI PENJUALAN =====")
+
+    if not hasil_prediksi:
+        print("Data penjualan belum tersedia.")
+        return
+
+    print("Tanggal prediksi:", hasil_prediksi[0]["tanggal_prediksi"])
+
+    for hasil in hasil_prediksi:
+        print(
+            f"{hasil['nama_produk']}: "
+            f"{hasil['prediksi_penjualan']} unit"
+        )
+
+    print("\nMetode: Moving Average 3 hari")
+    print("Catatan: Hasil merupakan estimasi, bukan angka pasti.")
+
 def main():
     while True:
         print("\n===== PROGRAM KASIR =====")
@@ -249,7 +270,8 @@ def main():
         print("3. Detail transaksi")
         print("4. Analisis penjualan")
         print("5. Rekomendasi produk")
-        print("6. Keluar")
+        print("6. Prediksi penjualan")
+        print("7. Keluar")
 
         pilihan = input("Pilih menu: ").strip()
 
@@ -333,11 +355,14 @@ def main():
             tampilkan_rekomendasi_produk()
 
         elif pilihan == "6":
+            tampilkan_prediksi_penjualan()
+
+        elif pilihan == "7":
             print("Program kasir ditutup.")
             break
 
         else:
-            print("Pilihan tidak valid. Masukkan 1, 2, 3, 4, 5, atau 6.")
+            print("Pilihan tidak valid. Masukkan 1, 2, 3, 4, 5, 6, atau 7.")
 
 
 if __name__ == "__main__":

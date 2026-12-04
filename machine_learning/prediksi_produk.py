@@ -2,19 +2,19 @@
 import pandas as pd
 
 from machine_learning.persiapan_data import (
-    ambil_dataset_penjualan,
-    buat_fitur_penjualan
+    ambil_dataset_penjualan
 )
-from machine_learning.prediksi_penjualan import latih_model
 
 
-def hitung_prediksi(df, model, produk_id):
+def hitung_prediksi(df, produk_id):
     data_produk = df[
         df["produk_id"] == produk_id
     ].copy()
 
     if data_produk.empty:
         return None
+
+    data_produk = data_produk.sort_values("tanggal")
 
     data_terakhir = data_produk.iloc[-1]
 
@@ -23,27 +23,11 @@ def hitung_prediksi(df, model, produk_id):
         + pd.Timedelta(days=1)
     )
 
-    fitur = [
-        "produk_id",
-        "hari_dalam_minggu",
-        "lag_1",
-        "rata_rata_3_hari"
-    ]
+    rata_rata = data_produk[
+        "total_terjual"
+    ].tail(3).mean()
 
-    data_prediksi = pd.DataFrame([{
-        "produk_id": produk_id,
-        "hari_dalam_minggu": tanggal_prediksi.day_of_week,
-        "lag_1": data_terakhir["total_terjual"],
-        "rata_rata_3_hari": data_produk[
-            "total_terjual"
-        ].tail(3).mean()
-    }])
-
-    hasil = model.predict(
-        data_prediksi[fitur]
-    )[0]
-
-    hasil = max(0, round(hasil))
+    hasil = max(0, int(round(rata_rata)))
 
     return {
         "produk_id": produk_id,
@@ -54,23 +38,15 @@ def hitung_prediksi(df, model, produk_id):
 
 def prediksi_penjualan_produk(produk_id):
     df = ambil_dataset_penjualan()
-    df_fitur = buat_fitur_penjualan(df)
-
-    model = latih_model()
 
     return hitung_prediksi(
-        df_fitur,
-        model,
+        df,
         produk_id
     )
 
 
 def prediksi_semua_produk():
     df = ambil_dataset_penjualan()
-    df_fitur = buat_fitur_penjualan(df)
-
-    # Model cukup dilatih satu kali
-    model = latih_model()
 
     daftar_produk = df[
         ["produk_id", "nama_produk"]
@@ -80,8 +56,7 @@ def prediksi_semua_produk():
 
     for _, produk in daftar_produk.iterrows():
         hasil = hitung_prediksi(
-            df_fitur,
-            model,
+            df,
             produk["produk_id"]
         )
 

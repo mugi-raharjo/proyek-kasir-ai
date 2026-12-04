@@ -10,40 +10,38 @@ from machine_learning.persiapan_data import (
 )
 
 
-def latih_model():
-    df = ambil_dataset_penjualan()
-    df = buat_fitur_penjualan(df)
+FITUR = [
+    "produk_id",
+    "hari_dalam_minggu",
+    "lag_1",
+    "rata_rata_3_hari"
+]
 
-    fitur = [
-        "produk_id",
-        "hari_dalam_minggu",
-        "lag_1",
-        "rata_rata_3_hari"
-    ]
 
-    X = df[fitur]
-    y = df["total_terjual"]
+def buat_model():
+    return RandomForestRegressor(
+        n_estimators=100,
+        random_state=42
+    )
 
+
+def evaluasi_model(df):
     tanggal_terakhir = df["tanggal"].max()
     batas_tanggal = tanggal_terakhir - pd.Timedelta(days=2)
 
     data_training = df[df["tanggal"] < batas_tanggal]
     data_testing = df[df["tanggal"] >= batas_tanggal]
 
-    X_train = data_training[fitur]
+    X_train = data_training[FITUR]
     y_train = data_training["total_terjual"]
 
-    X_test = data_testing[fitur]
+    X_test = data_testing[FITUR]
     y_test = data_testing["total_terjual"]
 
-    model = RandomForestRegressor(
-        n_estimators=100,
-        random_state=42
-    )
+    model_evaluasi = buat_model()
+    model_evaluasi.fit(X_train, y_train)
 
-    model.fit(X_train, y_train)
-
-    hasil_prediksi = model.predict(X_test)
+    hasil_prediksi = model_evaluasi.predict(X_test)
 
     mae = mean_absolute_error(y_test, hasil_prediksi)
 
@@ -54,7 +52,7 @@ def latih_model():
         prediksi_baseline
     )
 
-    print("\n=== HASIL PELATIHAN MODEL ===")
+    print("\n=== HASIL EVALUASI MODEL ===")
     print(f"Data training: {len(X_train)} baris")
     print(f"Data testing: {len(X_test)} baris")
     print(f"MAE Random Forest: {mae:.2f}")
@@ -69,8 +67,23 @@ def latih_model():
     print("\n=== PERBANDINGAN PREDIKSI ===")
     print(hasil.to_string(index=False))
 
-    return model
+
+def latih_model(df):
+    X = df[FITUR]
+    y = df["total_terjual"]
+
+    model_akhir = buat_model()
+    model_akhir.fit(X, y)
+
+    return model_akhir
 
 
 if __name__ == "__main__":
-    latih_model()
+    df = ambil_dataset_penjualan()
+    df_fitur = buat_fitur_penjualan(df)
+
+    evaluasi_model(df_fitur)
+
+    model = latih_model(df_fitur)
+
+    print("\nModel akhir berhasil dilatih menggunakan seluruh data.")
