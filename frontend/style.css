@@ -1,0 +1,3286 @@
+/* Pengaturan dasar halaman */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f1f5f9;
+    color: #1e293b;
+    line-height: 1.6;
+}
+
+/* Bagian kepala website */
+#beranda {
+    background-color: #0f172a;
+    color: white;
+    padding: 30px 50px;
+}
+
+#beranda h1 {
+    font-size: 28px;
+    margin-bottom: 5px;
+}
+
+#beranda p {
+    color: #cbd5e1;
+    font-size: 15px;
+}
+
+/* Susunan header dan navigasi */
+.header-utama {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.navigasi {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+}
+
+.navigasi a {
+    color: white;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: bold;
+    transition: color 0.2s;
+}
+
+.navigasi a:hover {
+    color: #93c5fd;
+}
+
+/* Konten utama */
+main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 35px 30px;
+}
+
+main h2 {
+    font-size: 24px;
+    margin-bottom: 25px;
+}
+
+/* Tempat daftar produk */
+#daftar-produk {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 24px;
+}
+
+.pencarian-produk {
+    display: grid;
+    gap: 8px;
+    max-width: 480px;
+    margin: -5px 0 24px;
+}
+
+.pencarian-produk label {
+    color: #334155;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+#pencarian-produk {
+    width: 100%;
+    min-height: 46px;
+    padding: 11px 14px;
+    color: #1e293b;
+    background-color: white;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 15px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+#pencarian-produk:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+/* Kartu produk */
+.kartu-produk {
+    background-color: white;
+    padding: 24px;
+    border-radius: 14px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.kartu-produk:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(15, 23, 42, 0.1);
+}
+
+.kartu-produk h3 {
+    font-size: 20px;
+    margin-bottom: 12px;
+}
+
+.kartu-produk p {
+    margin-bottom: 10px;
+    color: #64748b;
+}
+
+.kartu-produk button {
+    width: 100%;
+    padding: 12px;
+    background-color: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-top: 12px;
+    font-size: 14px;
+    font-weight: bold;
+    transition: background-color 0.2s;
+}
+
+.kartu-produk button:hover {
+    background-color: #1d4ed8;
+}
+
+/* Bagian keranjang belanja */
+#daftar-keranjang {
+    background-color: white;
+    padding: 18px;
+    border-radius: 14px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    margin-top: 15px;
+    margin-bottom: 20px;
+    min-width: 0;
+}
+
+/* Setiap produk dalam keranjang */
+#daftar-keranjang > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(140px, 1fr) minmax(150px, 1fr) auto;
+    align-items: center;
+    gap: 12px 18px;
+    padding: 16px;
+    margin-bottom: 10px;
+    background-color: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+#daftar-keranjang > div:last-child {
+    margin-bottom: 0;
+}
+
+/* Teks produk dalam keranjang */
+#daftar-keranjang p {
+    color: #475569;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+#daftar-keranjang > div p:first-child {
+    color: #1e293b;
+    font-weight: 600;
+}
+
+#daftar-keranjang > p {
+    padding: 18px 10px;
+    color: #64748b;
+    text-align: center;
+}
+
+/* Tombol hapus produk */
+#daftar-keranjang .kontrol-jumlah {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+#daftar-keranjang .kontrol-jumlah > span {
+    color: #334155;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+#daftar-keranjang .kontrol-jumlah > button {
+    min-width: 38px;
+    min-height: 38px;
+    padding: 7px 10px;
+    background-color: #eff6ff;
+    color: #1e40af;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: bold;
+    transition: background-color 0.2s, transform 0.2s;
+}
+
+#daftar-keranjang .kontrol-jumlah > button:hover {
+    background-color: #dbeafe;
+    transform: translateY(-1px);
+}
+
+#daftar-keranjang .kontrol-jumlah > .tombol-hapus {
+    background-color: #fee2e2;
+    color: #dc2626;
+    border-color: #fecaca;
+    margin-left: auto;
+}
+
+#daftar-keranjang .kontrol-jumlah > .tombol-hapus:hover {
+    background-color: #fecaca;
+}
+
+#daftar-keranjang button:focus-visible,
+#tombol-checkout:focus-visible,
+.pencarian-produk input:focus-visible,
+.struk-transaksi button:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, 0.3);
+    outline-offset: 2px;
+}
+
+/* Total belanja */
+#daftar-keranjang + h3 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background-color: #eff6ff;
+    padding: 18px 22px;
+    border: 1px solid #bfdbfe;
+    border-radius: 14px;
+    margin-bottom: 25px;
+    color: #1e40af;
+    font-size: 21px;
+}
+
+#daftar-keranjang + h3 span {
+    font-size: 24px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* Bagian pembayaran */
+#checkout {
+    background-color: white;
+    padding: 28px;
+    border-radius: 14px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    min-width: 0;
+}
+
+#checkout h3 {
+    font-size: 20px;
+    margin-bottom: 20px;
+    color: #0f172a;
+}
+
+/* Label pembayaran */
+#checkout label {
+    display: block;
+    margin-bottom: 8px;
+    color: #334155;
+    font-weight: bold;
+}
+
+/* Input pembayaran */
+#uang-dibayar {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 15px;
+    margin-bottom: 18px;
+    color: #1e293b;
+    background-color: #fff;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+#uang-dibayar:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+/* Tombol checkout */
+#tombol-checkout {
+    width: 100%;
+    min-height: 48px;
+    padding: 13px 16px;
+    background-color: #16a34a;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.2s;
+}
+
+#tombol-checkout:hover {
+    background-color: #15803d;
+    transform: translateY(-1px);
+}
+
+#tombol-checkout:disabled {
+    background-color: #86c99b;
+    cursor: wait;
+    transform: none;
+}
+
+#keranjang > p {
+    margin-bottom: 4px;
+    color: #64748b;
+    font-size: 14px;
+}
+
+/* Bagian AI Assistant */
+#ai-assistant {
+    margin-top: 40px;
+    background-color: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.1);
+    overflow: hidden;
+}
+
+.ai-assistant-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    padding: 20px 24px;
+    color: white;
+    background: linear-gradient(115deg, #0f172a, #1e3a8a);
+}
+
+.ai-assistant-identitas {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.ai-assistant-icon {
+    display: grid;
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    place-items: center;
+    color: white;
+    background-color: #2563eb;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 14px;
+}
+
+.ai-assistant-icon svg,
+.pesan-ai-avatar svg {
+    width: 25px;
+    height: 25px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+}
+
+.ai-assistant-header h2 {
+    margin: 0 0 3px;
+    color: white;
+    font-size: 19px;
+}
+
+.ai-connection-status {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #cbd5e1;
+    font-size: 13px;
+}
+
+.ai-status-dot {
+    width: 8px;
+    height: 8px;
+    flex-shrink: 0;
+    background-color: #94a3b8;
+    border-radius: 50%;
+}
+
+.ai-status-dot-checking {
+    background-color: #fbbf24;
+    box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.18);
+    animation: pulse-ai 1.2s ease-in-out infinite;
+}
+
+.ai-status-dot-online {
+    background-color: #4ade80;
+    box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.16);
+}
+
+.ai-status-dot-offline {
+    background-color: #f87171;
+    box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.16);
+}
+
+.ai-assistant-badge {
+    flex-shrink: 0;
+    padding: 6px 11px;
+    background-color: rgba(37, 99, 235, 0.25);
+    color: #bfdbfe;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 0.04em;
+}
+
+.riwayat-ai {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-height: 300px;
+    max-height: 440px;
+    overflow-y: auto;
+    padding: 24px;
+    background-color: #f1f5f9;
+    scroll-behavior: smooth;
+}
+
+.pesan-ai {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    max-width: min(85%, 680px);
+}
+
+.pesan-ai-assistant {
+    align-self: flex-start;
+}
+
+.pesan-ai-konten {
+    min-width: 0;
+    padding: 13px 16px;
+    border-radius: 15px;
+}
+
+.pesan-ai-assistant .pesan-ai-konten {
+    background-color: white;
+    border: 1px solid #e2e8f0;
+    border-bottom-left-radius: 5px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+.pesan-ai-pengguna {
+    align-self: flex-end;
+    max-width: 80%;
+}
+
+.pesan-ai-pengguna .pesan-ai-konten {
+    color: white;
+    background-color: #2563eb;
+    border-bottom-right-radius: 5px;
+}
+
+.pesan-ai-avatar {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    place-items: center;
+    color: #1d4ed8;
+    background-color: #dbeafe;
+    border-radius: 50%;
+}
+
+.pesan-ai-pengirim {
+    margin-bottom: 4px;
+    font-size: 12px;
+    font-weight: bold;
+    opacity: 0.8;
+}
+
+.pesan-ai-teks {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    font-size: 15px;
+    line-height: 1.65;
+}
+
+.pesan-ai-memproses .pesan-ai-konten {
+    color: #64748b;
+    font-style: italic;
+}
+
+.ai-typing-dots {
+    display: inline-flex;
+    gap: 3px;
+    margin-left: 5px;
+    vertical-align: middle;
+}
+
+.ai-typing-dots span {
+    width: 5px;
+    height: 5px;
+    background-color: currentColor;
+    border-radius: 50%;
+    animation: pulse-ai 0.9s ease-in-out infinite;
+}
+
+.ai-typing-dots span:nth-child(2) {
+    animation-delay: 0.15s;
+}
+
+.ai-typing-dots span:nth-child(3) {
+    animation-delay: 0.3s;
+}
+
+@keyframes pulse-ai {
+    50% {
+        opacity: 0.35;
+    }
+}
+
+.saran-ai {
+    padding: 0 24px 16px;
+}
+
+.saran-ai-label {
+    margin-bottom: 8px;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.saran-ai-daftar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.chip-saran-ai {
+    padding: 7px 12px;
+    color: #334155;
+    background-color: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 999px;
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+    transition: color 0.2s, border-color 0.2s, background-color 0.2s;
+}
+
+.chip-saran-ai:hover:not(:disabled) {
+    color: #1d4ed8;
+    background-color: #eff6ff;
+    border-color: #93c5fd;
+}
+
+.chip-saran-ai:disabled {
+    cursor: wait;
+    opacity: 0.6;
+}
+
+.form-ai-assistant {
+    padding: 16px 24px 12px;
+    background-color: white;
+    border-top: 1px solid #e2e8f0;
+}
+
+.form-ai-assistant .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
+}
+
+.input-ai-wrapper {
+    display: flex;
+    gap: 10px;
+    padding: 5px;
+    background-color: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 13px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.input-ai-wrapper:focus-within {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+#pertanyaan-ai {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    padding: 10px 12px;
+    color: #1e293b;
+    background-color: transparent;
+    border: none;
+    font: inherit;
+}
+
+#pertanyaan-ai:focus {
+    outline: none;
+}
+
+#tombol-kirim-ai {
+    display: grid;
+    width: 46px;
+    height: 44px;
+    flex: 0 0 46px;
+    place-items: center;
+    color: white;
+    background-color: #2563eb;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.2s;
+}
+
+#tombol-kirim-ai svg {
+    width: 21px;
+    height: 21px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+}
+
+#tombol-kirim-ai:hover {
+    background-color: #1d4ed8;
+    transform: translateY(-1px);
+}
+
+#tombol-kirim-ai:disabled,
+#tombol-kirim-ai:disabled:hover {
+    background-color: #93c5fd;
+    cursor: wait;
+    transform: none;
+}
+
+#pertanyaan-ai:focus-visible,
+#tombol-kirim-ai:focus-visible,
+.chip-saran-ai:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, 0.3);
+    outline-offset: 2px;
+}
+
+.status-ai {
+    min-height: 0;
+    margin-top: 0;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.status-ai:not(:empty) {
+    min-height: 1.5em;
+    margin-top: 7px;
+}
+
+/* Sembunyikan area struk jika masih kosong */
+.struk-transaksi:empty {
+    display: none;
+}
+
+/* Tampilan struk transaksi */
+.struk-transaksi {
+    margin-top: 25px;
+    padding: 24px;
+    background-color: white;
+    border: 1px dashed #cbd5e1;
+    border-radius: 10px;
+    max-width: 420px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    font-family: "Courier New", monospace;
+    overflow-wrap: anywhere;
+}
+
+.struk-transaksi h3 {
+    color: #166534;
+    font-size: 18px;
+    margin-bottom: 12px;
+    text-align: center;
+}
+
+.struk-transaksi p {
+    padding: 4px 0;
+    line-height: 1.5;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Tombol cetak struk */
+.struk-transaksi button {
+    width: 100%;
+    margin-top: 15px;
+    min-height: 44px;
+    padding: 11px 14px;
+    background-color: #16a34a;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.2s;
+}
+
+.struk-transaksi button:hover {
+    background-color: #15803d;
+    transform: translateY(-1px);
+}
+
+@media (max-width: 900px) {
+    #daftar-keranjang > div {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px 12px;
+    }
+
+    #daftar-keranjang > div p:first-child,
+    #daftar-keranjang .kontrol-jumlah {
+        grid-column: 1 / -1;
+    }
+
+    #daftar-keranjang .kontrol-jumlah {
+        flex-wrap: wrap;
+    }
+
+    #daftar-keranjang > div p {
+        font-size: 13px;
+    }
+}
+
+/* Tampilan layar HP */
+@media (max-width: 600px) {
+    .header-utama {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .navigasi {
+        gap: 20px;
+        flex-wrap: wrap;
+    }
+
+    main {
+        padding: 25px 15px;
+    }
+
+    #beranda {
+        padding: 25px 20px;
+    }
+
+    #daftar-keranjang {
+        padding: 12px;
+    }
+
+    #daftar-keranjang > div {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 6px 12px;
+        padding: 13px;
+    }
+
+    #daftar-keranjang > div p:first-child {
+        grid-column: 1 / -1;
+    }
+
+    #daftar-keranjang > div p:nth-child(2),
+    #daftar-keranjang > div p:nth-child(3) {
+        grid-column: 1;
+    }
+
+    #daftar-keranjang .kontrol-jumlah {
+        grid-column: 1 / -1;
+        flex-wrap: wrap;
+    }
+
+    #daftar-keranjang .kontrol-jumlah > .tombol-hapus {
+        margin-left: auto;
+    }
+
+    #daftar-keranjang + h3 {
+        padding: 16px;
+        font-size: 18px;
+    }
+
+    #daftar-keranjang + h3 span {
+        font-size: 20px;
+    }
+
+    #checkout {
+        padding: 22px 18px;
+    }
+
+    #ai-assistant {
+        margin-top: 30px;
+    }
+
+    .ai-assistant-header {
+        padding: 17px 18px;
+    }
+
+    .riwayat-ai {
+        min-height: 230px;
+        max-height: 55vh;
+        padding: 18px 14px;
+    }
+
+    .pesan-ai {
+        max-width: 94%;
+    }
+
+    .pesan-ai-pengguna {
+        max-width: 88%;
+    }
+
+    .saran-ai {
+        padding: 0 16px 14px;
+    }
+
+    .saran-ai-daftar {
+        gap: 7px;
+    }
+
+    .chip-saran-ai {
+        padding: 7px 10px;
+        font-size: 12px;
+    }
+
+    .form-ai-assistant {
+        padding: 14px 16px 10px;
+    }
+
+    .ai-assistant-badge {
+        display: none;
+    }
+
+    .pesan-ai-teks {
+        font-size: 14px;
+    }
+
+    .struk-transaksi {
+        max-width: 100%;
+        padding: 20px 16px;
+    }
+}
+
+:root {
+    --admin-navy: #101b35;
+    --admin-navy-soft: #1b2948;
+    --admin-blue: #3269e8;
+    --admin-blue-dark: #2455c7;
+    --admin-page: #f5f7fb;
+    --admin-card: #ffffff;
+    --admin-ink: #17233c;
+    --admin-muted: #748097;
+    --admin-line: #e7ebf2;
+    --admin-radius: 16px;
+    --admin-shadow: 0 8px 26px rgba(20, 35, 65, 0.045);
+    --admin-sidebar-width: 258px;
+    --admin-topbar-height: 72px;
+    --admin-space: 24px;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    min-width: 320px;
+    color: var(--admin-ink);
+    background: var(--admin-page);
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid rgba(50, 105, 232, 0.35);
+    outline-offset: 2px;
+}
+
+main#aplikasi-terautentikasi {
+    width: 100%;
+    max-width: none;
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+}
+
+.dashboard-admin {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--admin-sidebar-width) minmax(0, 1fr);
+    width: 100%;
+    min-height: 100vh;
+    padding: 0;
+    margin: 0;
+    background: var(--admin-page);
+}
+
+.admin-sidebar {
+    position: sticky;
+    z-index: 20;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    width: var(--admin-sidebar-width);
+    height: 100vh;
+    padding: 25px 16px 16px;
+    overflow-y: auto;
+    color: #e8eefc;
+    background: var(--admin-navy);
+}
+
+.admin-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 46px;
+    padding: 0 8px;
+    color: #fff;
+    text-decoration: none;
+}
+
+.admin-brand-mark {
+    display: grid;
+    width: 39px;
+    height: 39px;
+    flex: 0 0 39px;
+    place-items: center;
+    color: #fff;
+    background: linear-gradient(145deg, #5688ff, #2d5bd0);
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(39, 93, 220, 0.3);
+}
+
+.admin-brand-mark svg {
+    width: 23px;
+    height: 23px;
+}
+
+.admin-brand strong,
+.admin-brand small,
+.admin-sidebar-account strong,
+.admin-sidebar-account small {
+    display: block;
+}
+
+.admin-brand strong {
+    font-size: 15px;
+    letter-spacing: 0.01em;
+}
+
+.admin-brand small {
+    margin-top: 2px;
+    color: #9eacc6;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+}
+
+.admin-nav-caption {
+    margin: 37px 9px 11px;
+    color: #8190ae;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+}
+
+.navigasi-admin {
+    display: grid;
+    align-content: start;
+    gap: 5px;
+}
+
+.navigasi-admin button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 43px;
+    padding: 0 11px;
+    color: #b7c2d8;
+    text-align: left;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 550;
+    transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+
+.navigasi-admin button svg {
+    width: 19px;
+    height: 19px;
+    flex: 0 0 19px;
+    color: #99a8c4;
+}
+
+.navigasi-admin button:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.065);
+}
+
+.navigasi-admin button:hover svg,
+.navigasi-admin button[aria-current="page"] svg {
+    color: #a9c5ff;
+}
+
+.navigasi-admin button[aria-current="page"] {
+    color: #fff;
+    background: #27395e;
+    border-color: rgba(145, 177, 255, 0.13);
+    box-shadow: inset 3px 0 #6693ff;
+}
+
+.admin-sidebar-bottom {
+    display: grid;
+    gap: 14px;
+    margin-top: auto;
+    padding-top: 20px;
+}
+
+.admin-sidebar-account {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 9px 4px;
+    border-top: 1px solid rgba(221, 231, 250, 0.12);
+}
+
+.admin-avatar {
+    display: inline-grid;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    place-items: center;
+    color: #e9f0ff;
+    background: #33486f;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.admin-sidebar-account strong {
+    color: #f5f7fc;
+    font-size: 12px;
+}
+
+.admin-sidebar-account small {
+    margin-top: 2px;
+    color: #9eacc6;
+    font-size: 11px;
+}
+
+.admin-logout {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    min-height: 42px;
+    padding: 0 11px;
+    color: #c5cee0;
+    background: transparent;
+    border: 1px solid rgba(221, 231, 250, 0.13);
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 13px;
+    text-align: left;
+}
+
+.admin-logout:hover:not(:disabled) {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.07);
+}
+
+.admin-logout svg {
+    width: 18px;
+    height: 18px;
+}
+
+.admin-main {
+    min-width: 0;
+}
+
+.admin-topbar {
+    position: sticky;
+    z-index: 10;
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--admin-topbar-height);
+    padding: 0 34px;
+    background: rgba(255, 255, 255, 0.96);
+    border-bottom: 1px solid var(--admin-line);
+    backdrop-filter: blur(12px);
+}
+
+.admin-topbar-start,
+.admin-topbar-end,
+.admin-topbar-profile,
+.admin-breadcrumb {
+    display: flex;
+    align-items: center;
+}
+
+.admin-topbar-start {
+    gap: 14px;
+}
+
+.admin-breadcrumb {
+    gap: 10px;
+    color: #8a94a8;
+    font-size: 13px;
+}
+
+.admin-breadcrumb strong {
+    color: var(--admin-ink);
+    font-weight: 650;
+}
+
+.admin-topbar-end {
+    gap: 24px;
+}
+
+.dashboard-admin-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #5b6982;
+    font-size: 12px;
+}
+
+.admin-status-dot,
+.ai-admin-online i {
+    width: 8px;
+    height: 8px;
+    background: #2fb47b;
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px rgba(47, 180, 123, 0.12);
+}
+
+.admin-topbar-profile {
+    gap: 9px;
+    color: #34425c;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.admin-topbar-profile .admin-avatar {
+    width: 32px;
+    height: 32px;
+    flex-basis: 32px;
+    color: #355ba8;
+    background: #e7efff;
+    border-color: #d7e3ff;
+}
+
+.tombol-sidebar-admin {
+    display: none;
+    width: 38px;
+    height: 38px;
+    place-items: center;
+    color: #31405b;
+    background: #fff;
+    border: 1px solid var(--admin-line);
+    border-radius: 9px;
+    cursor: pointer;
+}
+
+.tombol-sidebar-admin svg {
+    width: 19px;
+    height: 19px;
+}
+
+.admin-content {
+    width: min(100%, 1600px);
+    padding: 32px 36px 48px;
+    margin: 0 auto;
+}
+
+.dashboard-admin-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 18px;
+    margin: 0 0 20px;
+}
+
+.dashboard-admin-header h2 {
+    margin: 4px 0 5px;
+    color: #17233c;
+    font-size: clamp(24px, 2.4vw, 31px);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+}
+
+.dashboard-admin-header > div > p:last-child {
+    color: var(--admin-muted);
+    font-size: 14px;
+}
+
+.dashboard-admin-eyebrow {
+    color: var(--admin-blue);
+    font-size: 10px;
+    font-weight: 750;
+    letter-spacing: 0.13em;
+}
+
+.dashboard-admin-notice {
+    margin: 0 0 19px;
+    padding: 12px 15px;
+    color: #53627d;
+    background: #edf3ff;
+    border: 1px solid #dfe9ff;
+    border-radius: 10px;
+    font-size: 12px;
+}
+
+.status-database-admin,
+.panel-admin,
+.kartu-ringkasan-admin article,
+.dashboard-detail-grid > section {
+    background: var(--admin-card);
+    border: 1px solid var(--admin-line);
+    border-radius: var(--admin-radius);
+    box-shadow: var(--admin-shadow);
+}
+
+.status-database-admin {
+    display: grid;
+    grid-template-columns: minmax(190px, 0.8fr) minmax(0, 2.5fr);
+    gap: 16px 24px;
+    padding: 17px 20px;
+    margin-bottom: 20px;
+}
+
+.status-database-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.status-database-icon {
+    display: grid;
+    width: 39px;
+    height: 39px;
+    flex: 0 0 39px;
+    place-items: center;
+    color: #3b69cc;
+    background: #edf3ff;
+    border-radius: 11px;
+}
+
+.status-database-icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+.status-database-heading h3 {
+    color: #25334e;
+    font-size: 13px;
+}
+
+.status-database-heading p {
+    margin-top: 3px;
+    color: var(--admin-muted);
+    font-size: 11px;
+}
+
+.status-database-admin dl {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px 15px;
+}
+
+.status-database-admin dl > div {
+    min-width: 0;
+}
+
+.status-database-admin dt {
+    color: #8792a6;
+    font-size: 10px;
+}
+
+.status-database-admin dd {
+    overflow-wrap: anywhere;
+    color: #34425c;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+#pesan-status-database-admin {
+    grid-column: 1 / -1;
+    color: #66748c;
+    font-size: 11px;
+}
+
+.panel-admin {
+    min-width: 0;
+    padding: 23px;
+    margin: 0 0 20px;
+}
+
+.panel-admin > h3 {
+    margin: 0 0 18px;
+    color: #23314b;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.panel-admin h4 {
+    margin: 21px 0 12px;
+    color: #34425c;
+    font-size: 14px;
+}
+
+.kartu-ringkasan-admin {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+    margin: 0;
+}
+
+.kartu-ringkasan-admin article {
+    position: relative;
+    min-width: 0;
+    min-height: 137px;
+    padding: 18px 17px;
+}
+
+.kartu-ringkasan-admin article p {
+    margin: 11px 0 6px;
+    color: #7a869a;
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.kartu-ringkasan-admin article strong {
+    display: block;
+    overflow-wrap: anywhere;
+    color: #192844;
+    font-size: clamp(20px, 2vw, 27px);
+    font-variant-numeric: tabular-nums;
+    font-weight: 720;
+    letter-spacing: -0.04em;
+}
+
+.stat-icon {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    place-items: center;
+    border-radius: 10px;
+}
+
+.stat-icon svg {
+    width: 18px;
+    height: 18px;
+}
+
+.stat-icon-blue { color: #3d6fd8; background: #edf3ff; }
+.stat-icon-amber { color: #cc8a19; background: #fff6e5; }
+.stat-icon-violet { color: #805bd1; background: #f2edff; }
+.stat-icon-green { color: #23956a; background: #e9f8f1; }
+.stat-icon-cyan { color: #278fa5; background: #e9f8fb; }
+
+#status-dashboard-admin,
+#status-admin-produk,
+#status-admin-stok,
+#status-prediksi-admin,
+#status-rekomendasi-admin,
+#status-pengguna-admin,
+#status-kasir-admin,
+#status-riwayat-admin,
+#status-analisis-admin {
+    min-height: 0;
+    margin: 0;
+    color: #64728a;
+    font-size: 12px;
+}
+
+.panel-admin[data-admin-panel="dashboard"] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.panel-admin[data-admin-panel="dashboard"] > h3,
+.panel-admin[data-admin-panel="dashboard"] > .kartu-ringkasan-admin,
+.panel-admin[data-admin-panel="dashboard"] > #status-dashboard-admin,
+.panel-admin[data-admin-panel="dashboard"] > .dashboard-detail-grid {
+    grid-column: 1 / -1;
+}
+
+.panel-admin[data-admin-panel="dashboard"] > h3 {
+    margin-bottom: 0;
+}
+
+.grafik-admin {
+    position: relative;
+    width: 100%;
+    height: 300px;
+    min-width: 0;
+    padding: 18px;
+    background: #fff;
+    border: 1px solid var(--admin-line);
+    border-radius: 14px;
+}
+
+.grafik-admin canvas {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+#grafik-terlaris-admin {
+    max-height: 300px;
+}
+
+.dashboard-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.dashboard-detail-grid > section {
+    min-width: 0;
+    padding: 17px;
+}
+
+.dashboard-detail-grid h4 {
+    margin: 0 0 12px;
+}
+
+.dashboard-detail-grid ul {
+    display: grid;
+    gap: 8px;
+    padding: 0;
+    list-style: none;
+}
+
+.dashboard-detail-grid li {
+    padding: 9px 10px;
+    color: #5f6d84;
+    background: #f7f9fc;
+    border-radius: 8px;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.panel-admin label,
+.panel-admin form > label,
+.panel-admin fieldset label {
+    display: grid;
+    gap: 7px;
+    margin: 0 0 14px;
+    color: #46546d;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.panel-admin input:not([type="hidden"]),
+.panel-admin select,
+.panel-admin textarea {
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 12px;
+    color: #26344f;
+    background: #fff;
+    border: 1px solid #dce2ec;
+    border-radius: 9px;
+    font-size: 13px;
+}
+
+.panel-admin input:focus,
+.panel-admin select:focus,
+.panel-admin textarea:focus {
+    border-color: #7ca1f4;
+    outline: 3px solid rgba(50, 105, 232, 0.1);
+}
+
+.panel-admin button:not(.navigasi-admin button) {
+    min-height: 39px;
+    padding: 9px 14px;
+    color: #fff;
+    background: var(--admin-blue);
+    border: 1px solid var(--admin-blue);
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 650;
+    transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.panel-admin button:hover:not(:disabled) {
+    background: var(--admin-blue-dark);
+    transform: translateY(-1px);
+}
+
+.panel-admin button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.panel-admin fieldset {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 16px;
+    min-width: 0;
+    padding: 18px;
+    margin: 10px 0 19px;
+    background: #fafbfd;
+    border: 1px solid var(--admin-line);
+    border-radius: 12px;
+}
+
+.panel-admin fieldset legend {
+    padding: 0 7px;
+    color: #34425c;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.panel-admin fieldset button {
+    align-self: end;
+}
+
+.tabel-admin-wrapper {
+    max-width: 100%;
+    margin: 17px 0;
+    overflow-x: auto;
+    border: 1px solid var(--admin-line);
+    border-radius: 11px;
+}
+
+.tabel-admin {
+    width: 100%;
+    min-width: 660px;
+    border-collapse: collapse;
+    background: #fff;
+    font-size: 12px;
+}
+
+.tabel-admin th {
+    padding: 12px 14px;
+    color: #758199;
+    background: #f7f9fc;
+    border-bottom: 1px solid var(--admin-line);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.045em;
+    text-align: left;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.tabel-admin td {
+    padding: 12px 14px;
+    color: #43516a;
+    border-bottom: 1px solid #eef1f6;
+    vertical-align: middle;
+}
+
+.tabel-admin tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.tabel-admin tbody tr:hover {
+    background: #f8faff;
+}
+
+.tabel-admin td button {
+    min-height: 32px !important;
+    padding: 6px 10px !important;
+}
+
+.catatan-admin,
+.panel-admin > p {
+    color: #748097;
+    font-size: 12px;
+    line-height: 1.65;
+}
+
+#hasil-prediksi-admin,
+#hasil-rekomendasi-admin,
+#analisis-harian-admin,
+#detail-transaksi-admin {
+    overflow-wrap: anywhere;
+}
+
+.panel-ai-admin {
+    padding: 0;
+    overflow: hidden;
+    border-color: #dfe8fb;
+    box-shadow: 0 12px 34px rgba(44, 80, 145, 0.07);
+}
+
+.ai-admin-card {
+    display: flex;
+    flex-direction: column;
+    min-height: min(690px, calc(100vh - 150px));
+    background: #fff;
+}
+
+.ai-admin-header {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-height: 79px;
+    padding: 15px 23px;
+    border-bottom: 1px solid #edf0f6;
+}
+
+.ai-admin-logo {
+    display: grid;
+    width: 43px;
+    height: 43px;
+    flex: 0 0 43px;
+    place-items: center;
+    color: #fff;
+    background: linear-gradient(145deg, #5285f5, #315bd0);
+    border-radius: 14px;
+    box-shadow: 0 5px 15px rgba(49, 91, 208, 0.22);
+}
+
+.ai-admin-logo svg {
+    width: 24px;
+    height: 24px;
+}
+
+.ai-admin-header h3 {
+    margin: 0;
+    color: #1e2d49;
+    font-size: 15px;
+}
+
+.ai-admin-header p {
+    margin-top: 3px;
+    color: #7a869a;
+    font-size: 11px;
+}
+
+.ai-admin-online {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+    padding: 7px 10px;
+    color: #528069;
+    background: #f0faf5;
+    border: 1px solid #e1f3e9;
+    border-radius: 999px;
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+.ai-admin-online i {
+    width: 6px;
+    height: 6px;
+}
+
+.riwayat-ai-admin {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 19px;
+    min-height: 300px;
+    max-height: 52vh;
+    padding: 25px clamp(16px, 5vw, 60px);
+    overflow-y: auto;
+    background:
+        radial-gradient(ellipse at 50% 0, rgba(237, 243, 255, 0.62), transparent 58%),
+        #fff;
+    scroll-behavior: smooth;
+}
+
+.pesan-ai-admin {
+    display: flex;
+    align-items: flex-end;
+    gap: 9px;
+    width: fit-content;
+    max-width: min(82%, 760px);
+    overflow-wrap: anywhere;
+}
+
+.pesan-ai-admin-assistant {
+    align-self: flex-start;
+}
+
+.pesan-ai-admin-user {
+    align-self: flex-end;
+    flex-direction: row-reverse;
+}
+
+.pesan-ai-admin-avatar {
+    display: grid;
+    width: 29px;
+    height: 29px;
+    flex: 0 0 29px;
+    place-items: center;
+    color: #3867d2;
+    background: #e9f0ff;
+    border: 1px solid #dce7ff;
+    border-radius: 50%;
+    font-size: 9px;
+    font-weight: 750;
+}
+
+.pesan-ai-admin-user .pesan-ai-admin-avatar {
+    color: #fff;
+    background: #416cce;
+    border-color: #416cce;
+}
+
+.pesan-ai-admin-content {
+    min-width: 0;
+    padding: 13px 16px;
+    color: #3f4e67;
+    background: #f4f6fa;
+    border: 1px solid #ebeff5;
+    border-radius: 4px 16px 16px 16px;
+    font-size: 13px;
+    line-height: 1.7;
+    white-space: normal;
+}
+
+.pesan-ai-admin-user .pesan-ai-admin-content {
+    color: #fff;
+    background: #3768d6;
+    border-color: #3768d6;
+    border-radius: 16px 4px 16px 16px;
+}
+
+.pesan-ai-admin strong {
+    display: block;
+    margin-bottom: 4px;
+    color: inherit;
+    font-size: 10px;
+    opacity: 0.78;
+}
+
+.pesan-ai-admin-text {
+    margin: 0;
+    line-height: 1.7;
+    white-space: pre-wrap;
+}
+
+.pesan-ai-admin-time {
+    display: block;
+    margin-top: 6px;
+    color: inherit;
+    font-size: 9px;
+    opacity: 0.63;
+}
+
+.pesan-ai-admin-memproses {
+    color: #73819a;
+    font-style: italic;
+}
+
+.pesan-ai-admin-memproses .pesan-ai-admin-content {
+    color: #73819a;
+    font-style: italic;
+}
+
+.pesan-ai-admin-error .pesan-ai-admin-content {
+    color: #9c3e45;
+    background: #fff4f3;
+    border-color: #f6d8d6;
+}
+
+.ai-admin-suggestions {
+    padding: 0 clamp(16px, 5vw, 60px) 18px;
+}
+
+.ai-admin-suggestions > p {
+    margin: 0 0 9px;
+    color: #8994a8;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.ai-admin-suggestions > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.ai-admin-suggestions button {
+    min-height: 34px !important;
+    padding: 7px 11px !important;
+    color: #50617f !important;
+    background: #fff !important;
+    border: 1px solid #dfe6f2 !important;
+    border-radius: 999px !important;
+    font-size: 10px !important;
+    font-weight: 550 !important;
+}
+
+.ai-admin-suggestions button:hover {
+    color: #2e5fc9 !important;
+    background: #f4f7ff !important;
+    border-color: #b9ccf7 !important;
+}
+
+.form-ai-assistant-admin {
+    padding: 15px clamp(16px, 5vw, 60px) 17px;
+    background: #fff;
+    border-top: 1px solid #edf0f6;
+}
+
+.ai-admin-composer {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    padding: 8px 9px 8px 15px;
+    background: #fbfcfe;
+    border: 1px solid #dce4f1;
+    border-radius: 15px;
+    box-shadow: 0 3px 12px rgba(30, 55, 100, 0.04);
+    transition: border-color 0.18s, box-shadow 0.18s;
+}
+
+.ai-admin-composer:focus-within {
+    border-color: #8caaf0;
+    box-shadow: 0 0 0 3px rgba(50, 105, 232, 0.09);
+}
+
+#pertanyaan-ai-admin {
+    min-height: 34px !important;
+    max-height: 150px;
+    padding: 7px 0 !important;
+    resize: none;
+    overflow-y: auto;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    line-height: 1.55;
+}
+
+#pertanyaan-ai-admin:focus {
+    outline: none;
+}
+
+#tombol-kirim-ai-admin {
+    display: grid;
+    width: 39px;
+    height: 39px;
+    min-height: 39px !important;
+    flex: 0 0 39px;
+    place-items: center;
+    padding: 0 !important;
+    border-radius: 11px !important;
+}
+
+#tombol-kirim-ai-admin svg {
+    width: 19px;
+    height: 19px;
+}
+
+.ai-admin-composer-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 19px;
+    padding: 5px 2px 0;
+    color: #929caf;
+    font-size: 10px;
+}
+
+.ai-admin-composer-meta p {
+    min-height: 0;
+    color: #72809a;
+    font-size: 10px;
+}
+
+.tombol-sidebar-admin,
+.overlay-sidebar-admin {
+    display: none;
+}
+
+@media (max-width: 1200px) {
+    :root {
+        --admin-sidebar-width: 235px;
+    }
+
+    .admin-content {
+        padding-right: 25px;
+        padding-left: 25px;
+    }
+
+    .kartu-ringkasan-admin {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .status-database-admin {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 900px) {
+    .dashboard-admin {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .admin-sidebar {
+        position: fixed;
+        z-index: 40;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: min(var(--admin-sidebar-width), 84vw);
+        height: 100dvh;
+        transform: translateX(-102%);
+        transition: transform 0.22s ease;
+    }
+
+    .dashboard-admin.sidebar-open .admin-sidebar {
+        transform: translateX(0);
+    }
+
+    .overlay-sidebar-admin {
+        position: fixed;
+        z-index: 30;
+        inset: 0;
+        display: block;
+        visibility: hidden;
+        padding: 0;
+        background: rgba(9, 18, 37, 0.48);
+        border: 0;
+        opacity: 0;
+        transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+
+    .dashboard-admin.sidebar-open .overlay-sidebar-admin {
+        visibility: visible;
+        opacity: 1;
+    }
+
+    .tombol-sidebar-admin {
+        display: grid;
+    }
+
+    .admin-topbar {
+        min-height: 64px;
+        padding: 0 22px;
+    }
+
+    .admin-content {
+        padding: 25px 22px 40px;
+    }
+}
+
+@media (max-width: 640px) {
+    .admin-topbar {
+        min-height: 60px;
+        padding: 0 14px;
+    }
+
+    .admin-topbar-end {
+        gap: 10px;
+    }
+
+    .admin-topbar-profile > span:last-child,
+    .dashboard-admin-status > span:last-child,
+    .admin-breadcrumb > span:first-of-type {
+        display: none;
+    }
+
+    .admin-breadcrumb {
+        font-size: 12px;
+    }
+
+    .admin-content {
+        padding: 20px 14px 30px;
+    }
+
+    .dashboard-admin-header {
+        margin-bottom: 15px;
+    }
+
+    .dashboard-admin-header h2 {
+        font-size: 24px;
+    }
+
+    .dashboard-admin-header > div > p:last-child {
+        font-size: 12px;
+    }
+
+    .status-database-admin {
+        padding: 15px;
+    }
+
+    .status-database-admin dl {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .panel-admin {
+        padding: 16px;
+        border-radius: 13px;
+    }
+
+    .kartu-ringkasan-admin {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .kartu-ringkasan-admin article {
+        min-height: 124px;
+        padding: 14px;
+    }
+
+    .kartu-ringkasan-admin article strong {
+        font-size: 22px;
+    }
+
+    .panel-admin[data-admin-panel="dashboard"] {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 11px;
+    }
+
+    .panel-admin[data-admin-panel="dashboard"] > .grafik-admin,
+    .panel-admin[data-admin-panel="dashboard"] > .dashboard-detail-grid {
+        grid-column: 1;
+    }
+
+    .grafik-admin {
+        height: 250px;
+        padding: 12px;
+    }
+
+    .dashboard-detail-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .panel-admin fieldset {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 14px;
+    }
+
+    .panel-admin fieldset button {
+        width: 100%;
+    }
+
+    .ai-admin-card {
+        min-height: calc(100dvh - 110px);
+    }
+
+    .ai-admin-header {
+        align-items: flex-start;
+        padding: 14px;
+    }
+
+    .ai-admin-header > div {
+        min-width: 0;
+    }
+
+    .ai-admin-header p {
+        line-height: 1.45;
+    }
+
+    .ai-admin-online {
+        align-self: center;
+        padding: 6px 8px;
+        font-size: 0;
+    }
+
+    .ai-admin-online i {
+        width: 7px;
+        height: 7px;
+    }
+
+    .riwayat-ai-admin {
+        min-height: 260px;
+        max-height: 48dvh;
+        padding: 18px 14px;
+    }
+
+    .pesan-ai-admin {
+        max-width: 92%;
+    }
+
+    .pesan-ai-admin-content {
+        padding: 12px 13px;
+        font-size: 12px;
+    }
+
+    .ai-admin-suggestions {
+        padding: 0 14px 13px;
+    }
+
+    .ai-admin-suggestions > div {
+        flex-wrap: nowrap;
+        padding-bottom: 4px;
+        overflow-x: auto;
+    }
+
+    .ai-admin-suggestions button {
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+
+    .form-ai-assistant-admin {
+        padding: 12px 12px 13px;
+    }
+
+    .ai-admin-composer-meta > span {
+        font-size: 9px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}
+
+/* Dashboard admin remains locked until the backend confirms an admin session. */
+.dashboard-admin {
+    margin-top: 42px;
+    padding: 26px;
+    background-color: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+}
+
+.dashboard-admin-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 22px;
+}
+
+.dashboard-admin-header h2 {
+    margin: 0;
+    color: #0f172a;
+}
+
+.dashboard-admin-eyebrow {
+    margin-bottom: 4px;
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 0.08em;
+}
+
+.dashboard-admin-status {
+    max-width: 390px;
+    padding: 9px 12px;
+    color: #92400e;
+    background-color: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 9px;
+    font-size: 13px;
+}
+
+.auth-admin-controls,
+.form-login-admin {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.form-login-admin label {
+    display: grid;
+    gap: 6px;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.form-login-admin input {
+    min-height: 40px;
+    padding: 8px 10px;
+    color: #1e293b;
+    background-color: white;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font: inherit;
+}
+
+.navigasi-admin {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.navigasi-admin button,
+.panel-admin button {
+    min-height: 40px;
+    padding: 9px 13px;
+    color: #334155;
+    background-color: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    cursor: pointer;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.navigasi-admin button[aria-current="page"] {
+    color: white;
+    background-color: #1d4ed8;
+    border-color: #1d4ed8;
+}
+
+.navigasi-admin button:hover:not([aria-current="page"]),
+.panel-admin button:hover:not(:disabled) {
+    background-color: #eff6ff;
+    border-color: #93c5fd;
+}
+
+.navigasi-admin button:focus-visible,
+.panel-admin button:focus-visible,
+.pencarian-admin input:focus-visible,
+.form-login-admin input:focus-visible,
+.auth-admin-controls button:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, 0.25);
+    outline-offset: 2px;
+}
+
+.dashboard-admin-notice {
+    margin: 18px 0;
+    padding: 12px 14px;
+    color: #7c2d12;
+    background-color: #fff7ed;
+    border-left: 4px solid #f97316;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.panel-admin {
+    padding-top: 8px;
+}
+
+.panel-admin h3 {
+    margin-bottom: 14px;
+    color: #0f172a;
+    font-size: 20px;
+}
+
+.kartu-ringkasan-admin {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 14px;
+}
+
+.grafik-admin {
+    position: relative;
+    width: 100%;
+    min-height: 18rem;
+    margin: 1rem 0 2rem;
+    padding: 1rem;
+    border: 1px solid #dbe3ee;
+    border-radius: 0.75rem;
+    background: #fff;
+}
+
+.grafik-admin canvas {
+    width: 100% !important;
+    height: 16rem !important;
+}
+
+.produk-nonaktif {
+    color: #64748b;
+}
+
+.panel-admin label {
+    margin: 0.5rem;
+}
+
+.panel-admin input,
+.panel-admin select {
+    max-width: 100%;
+}
+
+.panel-admin [data-aksi-pengguna] {
+    margin: 0.2rem;
+}
+
+dialog {
+    max-width: min(32rem, calc(100vw - 2rem));
+    border: 1px solid #dbe3ee;
+    border-radius: 0.75rem;
+    padding: 1.5rem;
+}
+
+dialog::backdrop {
+    background: rgba(15, 23, 42, 0.55);
+}
+
+@media (max-width: 640px) {
+    .grafik-admin {
+        min-height: 15rem;
+        padding: 0.5rem;
+    }
+
+    .grafik-admin canvas {
+        height: 13rem !important;
+    }
+}
+
+.kartu-ringkasan-admin article {
+    min-height: 108px;
+    padding: 18px;
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+.kartu-ringkasan-admin p {
+    margin-bottom: 9px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.kartu-ringkasan-admin strong {
+    color: #0f172a;
+    font-size: 21px;
+    overflow-wrap: anywhere;
+}
+
+.catatan-admin {
+    margin: 10px 0 16px;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.pencarian-admin {
+    display: grid;
+    gap: 7px;
+    max-width: 440px;
+    margin: 14px 0;
+    color: #334155;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.pencarian-admin input,
+.form-admin-terkunci input,
+.form-admin-terkunci select {
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 11px;
+    color: #1e293b;
+    background-color: white;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font: inherit;
+}
+
+.form-admin-terkunci {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+    margin: 14px 0 20px;
+    padding: 16px;
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+.form-admin-terkunci legend {
+    padding: 0 6px;
+    color: #475569;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.form-admin-terkunci label {
+    display: grid;
+    flex: 1 1 160px;
+    gap: 6px;
+    color: #475569;
+    font-size: 13px;
+}
+
+.form-admin-terkunci :disabled,
+.panel-admin button:disabled {
+    color: #64748b;
+    background-color: #e2e8f0;
+    cursor: not-allowed;
+    opacity: 0.75;
+}
+
+.tabel-admin-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.tabel-admin {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.tabel-admin th,
+.tabel-admin td {
+    padding: 12px 14px;
+    border-bottom: 1px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.tabel-admin th {
+    color: #475569;
+    background-color: #f8fafc;
+    font-size: 13px;
+}
+
+.tabel-admin td {
+    color: #334155;
+    font-size: 14px;
+}
+
+.tabel-admin .stok-rendah {
+    color: #b45309;
+    font-weight: bold;
+}
+
+.tabel-admin .stok-aman {
+    color: #15803d;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+@media (max-width: 600px) {
+    .dashboard-admin {
+        margin-top: 30px;
+        padding: 18px 14px;
+    }
+
+    .dashboard-admin-header {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .dashboard-admin-status {
+        max-width: none;
+    }
+}
+
+.login-app {
+    display: grid;
+    justify-items: center;
+    gap: 14px;
+    min-height: 100vh;
+    align-content: center;
+    padding: 32px 20px;
+    background:
+        radial-gradient(circle at 15% 15%, #dbeafe 0, transparent 34%),
+        radial-gradient(circle at 85% 85%, #dcfce7 0, transparent 30%),
+        #f8fafc;
+    text-align: center;
+}
+
+.login-app-eyebrow {
+    color: #2563eb;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+}
+
+.login-app h1 {
+    color: #0f172a;
+    font-size: clamp(30px, 5vw, 46px);
+    line-height: 1.15;
+}
+
+.login-app-description {
+    max-width: 520px;
+    color: #64748b;
+}
+
+.pilihan-role-login {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.pilihan-role-login button,
+.form-login-admin button,
+.navigasi button {
+    min-height: 44px;
+    padding: 10px 18px;
+    color: white;
+    background: #1d4ed8;
+    border: 1px solid #1d4ed8;
+    border-radius: 9px;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 700;
+}
+
+.pilihan-role-login button:hover,
+.form-login-admin button:hover,
+.navigasi button:hover {
+    background: #1e40af;
+}
+
+.form-login-admin {
+    display: grid;
+    width: min(100%, 410px);
+    justify-items: stretch;
+    gap: 14px;
+    margin: 14px 0 0;
+    padding: 24px;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    box-shadow: 0 16px 40px rgba(15, 23, 42, 0.1);
+    text-align: left;
+}
+
+.form-login-admin h2 {
+    margin: 0;
+    color: #0f172a;
+    text-align: center;
+}
+
+.form-login-admin label {
+    display: grid;
+    gap: 7px;
+}
+
+.form-login-admin input {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font: inherit;
+}
+
+#tombol-kembali-login {
+    color: #334155;
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+}
+
+#status-login {
+    min-height: 1.5em;
+    color: #b91c1c;
+    font-size: 14px;
+}
+
+.dashboard-kasir-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 24px;
+    padding: 22px 24px;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+}
+
+.dashboard-kasir-header h2 {
+    margin: 0;
+}
+
+.dashboard-kasir-header nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.dashboard-kasir-header nav button,
+#form-ai-assistant-admin button,
+#form-rekomendasi-admin button,
+#tombol-muat-analisis-admin,
+#tombol-muat-prediksi-admin,
+#tombol-refresh-riwayat-kasir,
+#tombol-refresh-riwayat-admin,
+.panel-kasir > button {
+    min-height: 40px;
+    padding: 8px 13px;
+    color: #1d4ed8;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 700;
+}
+
+.dashboard-kasir-header nav button[aria-current="page"] {
+    color: white;
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+}
+
+.dashboard-kasir-header nav button:hover:not([aria-current="page"]) {
+    background: #dbeafe;
+}
+
+.navigasi button {
+    min-height: 40px;
+    padding: 8px 14px;
+    background: transparent;
+    border-color: rgba(255, 255, 255, 0.35);
+}
+
+.workspace-kasir {
+    display: grid;
+    gap: 20px;
+}
+
+.status-database-admin,
+.dashboard-detail-grid > section {
+    padding: 18px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+.status-database-admin h3,
+.dashboard-detail-grid h4 {
+    margin: 0 0 12px;
+    color: #0f172a;
+}
+
+.status-database-admin dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin: 0;
+}
+
+.status-database-admin dl > div {
+    min-width: 0;
+    padding: 10px;
+    background: #f8fafc;
+    border-radius: 8px;
+}
+
+.status-database-admin dt {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.status-database-admin dd {
+    margin: 4px 0 0;
+    color: #0f172a;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.dashboard-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 14px;
+    margin-top: 18px;
+}
+
+.dashboard-detail-grid ul {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding-left: 20px;
+    color: #334155;
+    overflow-wrap: anywhere;
+}
+
+.panel-kasir,
+.riwayat-ai-admin {
+    padding: 20px;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+.panel-kasir > h2 {
+    margin-bottom: 16px;
+}
+
+.riwayat-ai-admin {
+    display: flex;
+    max-height: 420px;
+    min-height: 150px;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+    scroll-behavior: smooth;
+}
+
+.pesan-ai-admin {
+    max-width: min(90%, 720px);
+    margin: 0;
+    padding: 10px 13px;
+    border-radius: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.pesan-ai-admin-user {
+    align-self: flex-end;
+    color: #fff;
+    background: #2563eb;
+}
+
+.pesan-ai-admin-assistant {
+    align-self: flex-start;
+    color: #1e293b;
+    background: #f1f5f9;
+}
+
+.analisis-harian-admin ul {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding-left: 22px;
+}
+
+#form-ai-assistant-admin {
+    margin-top: 16px;
+}
+
+#form-ai-assistant-admin button:disabled,
+#form-rekomendasi-admin button:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
+
+@media (max-width: 600px) {
+    .dashboard-kasir-header {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 18px;
+    }
+
+    .pilihan-role-login {
+        width: min(100%, 360px);
+        flex-direction: column;
+    }
+
+    .status-database-admin,
+    .dashboard-detail-grid > section,
+    .riwayat-ai-admin {
+        padding: 14px;
+    }
+
+    .pesan-ai-admin {
+        max-width: 100%;
+    }
+}
+
+/* Pengaturan khusus saat mencetak */
+@media print {
+    html,
+    body {
+        margin: 0;
+        padding: 0;
+    }
+
+    body > * {
+        display: none !important;
+    }
+
+    body > main {
+        display: block !important;
+        max-width: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    main > * {
+        display: none !important;
+    }
+
+    main > .workspace-kasir {
+        display: block !important;
+    }
+
+    .workspace-kasir > * {
+        display: none !important;
+    }
+
+    .workspace-kasir > #keranjang {
+        display: block !important;
+        margin: 0;
+        padding: 0;
+    }
+
+    #keranjang > * {
+        display: none !important;
+    }
+
+    #keranjang > #checkout {
+        display: block !important;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: none;
+        box-shadow: none;
+    }
+
+    #checkout > * {
+        display: none !important;
+    }
+
+    #checkout > #hasil-transaksi.struk-transaksi {
+        display: block !important;
+        position: static;
+        width: 100%;
+        max-width: 400px;
+        margin: 0;
+        border: none;
+        box-shadow: none;
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    #hasil-transaksi.struk-transaksi button {
+        display: none !important;
+    }
+}
+
+body[data-role="admin"] .dashboard-admin {
+    grid-template-columns: var(--admin-sidebar-width) minmax(0, 1fr);
+    width: 100%;
+    min-height: 100vh;
+    padding: 0;
+    margin: 0;
+    background: var(--admin-page);
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+body[data-role="admin"] .dashboard-admin-header {
+    align-items: flex-end;
+    flex-direction: row;
+    gap: 18px;
+    margin: 0 0 20px;
+}
+
+body[data-role="admin"] .dashboard-admin-header h2 {
+    margin: 4px 0 5px;
+    font-size: clamp(24px, 2.4vw, 31px);
+}
+
+body[data-role="admin"] .dashboard-admin-eyebrow {
+    margin-bottom: 0;
+    font-size: 10px;
+}
+
+body[data-role="admin"] .dashboard-admin-status {
+    max-width: none;
+    padding: 0;
+    color: #5b6982;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    font-size: 12px;
+}
+
+body[data-role="admin"] .navigasi-admin {
+    display: grid;
+    flex-wrap: nowrap;
+    gap: 5px;
+    padding: 0;
+    border: 0;
+}
+
+body[data-role="admin"] .navigasi-admin button {
+    min-height: 43px;
+    padding: 0 11px;
+    color: #b7c2d8;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 550;
+    text-align: left;
+}
+
+body[data-role="admin"] .navigasi-admin button[aria-current="page"] {
+    color: #fff;
+    background: #27395e;
+    border-color: rgba(145, 177, 255, 0.13);
+}
+
+body[data-role="admin"] .navigasi-admin button:hover:not([aria-current="page"]) {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.065);
+    border-color: transparent;
+}
+
+body[data-role="admin"] .dashboard-admin-notice {
+    margin: 0 0 19px;
+    padding: 12px 15px;
+    color: #53627d;
+    background: #edf3ff;
+    border: 1px solid #dfe9ff;
+    border-radius: 10px;
+    font-size: 12px;
+}
+
+body[data-role="admin"] .status-database-admin {
+    display: grid;
+    grid-template-columns: minmax(190px, 0.8fr) minmax(0, 2.5fr);
+    gap: 16px 24px;
+    padding: 17px 20px;
+    margin: 0 0 20px;
+    background: #fff;
+    border: 1px solid var(--admin-line);
+    border-radius: var(--admin-radius);
+    box-shadow: var(--admin-shadow);
+}
+
+body[data-role="admin"] .status-database-admin dl {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px 15px;
+}
+
+body[data-role="admin"] .status-database-admin dl > div {
+    padding: 0;
+    background: transparent;
+}
+
+body[data-role="admin"] .status-database-admin dd {
+    margin: 0;
+}
+
+body[data-role="admin"] .panel-admin {
+    padding: 23px;
+    margin: 0 0 20px;
+    background: #fff;
+    border: 1px solid var(--admin-line);
+    border-radius: var(--admin-radius);
+    box-shadow: var(--admin-shadow);
+}
+
+body[data-role="admin"] .panel-admin > h3 {
+    margin: 0 0 18px;
+    font-size: 17px;
+}
+
+body[data-role="admin"] .kartu-ringkasan-admin {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+}
+
+body[data-role="admin"] .kartu-ringkasan-admin article {
+    min-height: 137px;
+    padding: 18px 17px;
+    background: #fff;
+    border-color: var(--admin-line);
+    border-radius: var(--admin-radius);
+}
+
+body[data-role="admin"] .kartu-ringkasan-admin article p {
+    margin: 11px 0 6px;
+    font-size: 12px;
+}
+
+body[data-role="admin"] .kartu-ringkasan-admin article strong {
+    font-size: clamp(20px, 2vw, 27px);
+}
+
+body[data-role="admin"] .grafik-admin {
+    height: 300px;
+    min-height: 0;
+    margin: 0;
+    padding: 18px;
+    border-color: var(--admin-line);
+    border-radius: 14px;
+}
+
+body[data-role="admin"] .grafik-admin canvas {
+    height: 100% !important;
+}
+
+body[data-role="admin"] .dashboard-detail-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 0;
+}
+
+body[data-role="admin"] .dashboard-detail-grid > section {
+    padding: 17px;
+    background: #fff;
+    border-color: var(--admin-line);
+    border-radius: var(--admin-radius);
+}
+
+body[data-role="admin"] .dashboard-detail-grid ul {
+    padding: 0;
+}
+
+body[data-role="admin"] .panel-admin label {
+    margin: 0 0 14px;
+}
+
+body[data-role="admin"] .panel-admin .form-admin-terkunci {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 16px;
+    margin: 10px 0 19px;
+    padding: 18px;
+}
+
+body[data-role="admin"] .tabel-admin-wrapper {
+    width: 100%;
+    margin: 17px 0;
+    border: 1px solid var(--admin-line);
+    border-radius: 11px;
+}
+
+body[data-role="admin"] .tabel-admin {
+    min-width: 660px;
+    font-size: 12px;
+}
+
+body[data-role="admin"] .tabel-admin th {
+    padding: 12px 14px;
+    font-size: 10px;
+}
+
+body[data-role="admin"] .tabel-admin td {
+    padding: 12px 14px;
+    font-size: 12px;
+}
+
+body[data-role="admin"] .panel-ai-admin {
+    padding: 0;
+    overflow: hidden;
+}
+
+body[data-role="admin"] .ai-admin-card {
+    min-height: min(690px, calc(100vh - 150px));
+    background: #fff;
+}
+
+body[data-role="admin"] .riwayat-ai-admin {
+    min-height: 300px;
+    max-height: 52vh;
+    padding: 25px clamp(16px, 5vw, 60px);
+    background:
+        radial-gradient(ellipse at 50% 0, rgba(237, 243, 255, 0.62), transparent 58%),
+        #fff;
+}
+
+body[data-role="admin"] .pesan-ai-admin {
+    display: flex;
+    align-items: flex-end;
+    gap: 9px;
+    max-width: min(82%, 760px);
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    line-height: 1.7;
+    white-space: normal;
+}
+
+body[data-role="admin"] .pesan-ai-admin-user {
+    flex-direction: row-reverse;
+    color: inherit;
+    background: transparent;
+}
+
+body[data-role="admin"] .pesan-ai-admin-assistant {
+    color: inherit;
+    background: transparent;
+}
+
+body[data-role="admin"] .pesan-ai-admin-content {
+    padding: 13px 16px;
+    color: #3f4e67;
+    background: #f4f6fa;
+    border: 1px solid #ebeff5;
+    border-radius: 4px 16px 16px 16px;
+    white-space: normal;
+}
+
+body[data-role="admin"] .pesan-ai-admin-user .pesan-ai-admin-content {
+    color: #fff;
+    background: #3768d6;
+    border-color: #3768d6;
+}
+
+body[data-role="admin"] .pesan-ai-admin-text {
+    margin: 0;
+    white-space: pre-wrap;
+}
+
+body[data-role="admin"] #form-ai-assistant-admin {
+    margin: 0;
+}
+
+@media (max-width: 1200px) {
+    body[data-role="admin"] .status-database-admin {
+        grid-template-columns: 1fr;
+    }
+
+    body[data-role="admin"] .kartu-ringkasan-admin {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 900px) {
+    body[data-role="admin"] .dashboard-admin {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    body[data-role="admin"] .admin-topbar {
+        min-height: 64px;
+        padding: 0 22px;
+    }
+
+    body[data-role="admin"] .admin-content {
+        padding: 25px 22px 40px;
+    }
+}
+
+@media (max-width: 640px) {
+    body[data-role="admin"] .dashboard-admin-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    body[data-role="admin"] .dashboard-admin-header h2 {
+        font-size: 24px;
+    }
+
+    body[data-role="admin"] .admin-topbar {
+        min-height: 60px;
+        padding: 0 14px;
+    }
+
+    body[data-role="admin"] .admin-content {
+        padding: 20px 14px 30px;
+    }
+
+    body[data-role="admin"] .status-database-admin {
+        padding: 15px;
+    }
+
+    body[data-role="admin"] .status-database-admin dl {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    body[data-role="admin"] .panel-admin {
+        padding: 16px;
+    }
+
+    body[data-role="admin"] .panel-admin[data-admin-panel="dashboard"] {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    body[data-role="admin"] .kartu-ringkasan-admin {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    body[data-role="admin"] .kartu-ringkasan-admin article {
+        min-height: 124px;
+        padding: 14px;
+    }
+
+    body[data-role="admin"] .dashboard-detail-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    body[data-role="admin"] .panel-admin .form-admin-terkunci {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    body[data-role="admin"] .grafik-admin {
+        height: 250px;
+        min-height: 0;
+        padding: 12px;
+    }
+
+    body[data-role="admin"] .grafik-admin canvas {
+        height: 100% !important;
+    }
+
+    body[data-role="admin"] .ai-admin-card {
+        min-height: calc(100dvh - 110px);
+    }
+
+    body[data-role="admin"] .riwayat-ai-admin {
+        min-height: 260px;
+        max-height: 48dvh;
+        padding: 18px 14px;
+    }
+
+    body[data-role="admin"] .pesan-ai-admin {
+        max-width: 92%;
+    }
+
+    body[data-role="admin"] .pesan-ai-admin-content {
+        padding: 12px 13px;
+    }
+}
+
+body[data-role="admin"] .dashboard-admin:not(.admin-view-dashboard) > .admin-main .dashboard-admin-header,
+body[data-role="admin"] .dashboard-admin:not(.admin-view-dashboard) > .admin-main .dashboard-admin-notice,
+body[data-role="admin"] .dashboard-admin:not(.admin-view-dashboard) > .admin-main .status-database-admin {
+    display: none;
+}
+
+body[data-role="cashier"] main#aplikasi-terautentikasi {
+    width: min(100%, 1200px);
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 35px 30px;
+}
+
+@media (max-width: 600px) {
+    body[data-role="cashier"] main#aplikasi-terautentikasi {
+        padding: 25px 15px;
+    }
+}

@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kasir AI Store</title>
+    <link rel="stylesheet" href="./style.css?v=20261214-admin-ui">
+</head>
+<body>
+
+    <section id="login-app" class="login-app" aria-labelledby="judul-login-app">
+        <p class="login-app-eyebrow">KASIR AI STORE</p>
+        <h1 id="judul-login-app">Sistem Point of Sale</h1>
+        <p class="login-app-description">
+            Masuk sesuai peran untuk mengelola toko atau memproses transaksi.
+        </p>
+        <div id="pilihan-role-login" class="pilihan-role-login">
+            <button type="button" data-login-role="admin">Login Admin</button>
+            <button type="button" data-login-role="cashier">Login Kasir</button>
+        </div>
+        <form id="form-login-admin" class="form-login-admin" hidden>
+            <h2 id="judul-form-login">Login</h2>
+            <label>
+                Email
+                <input
+                    id="email-login-admin"
+                    type="email"
+                    autocomplete="username"
+                    required
+                >
+            </label>
+            <label>
+                Password
+                <input
+                    id="password-login-admin"
+                    type="password"
+                    autocomplete="current-password"
+                    required
+                >
+            </label>
+            <button id="tombol-login-admin" type="submit">Masuk</button>
+            <button id="tombol-kembali-login" type="button">Kembali</button>
+            <p id="status-login" role="status" aria-live="polite"></p>
+        </form>
+    </section>
+
+    <header id="beranda" hidden>
+        <div class="header-utama">
+            <div class="identitas-toko">
+                <h1>Kasir AI Store</h1>
+                <p id="label-role-aktif"></p>
+            </div>
+
+            <nav class="navigasi" aria-label="Navigasi akun">
+                <button id="tombol-logout-kasir" type="button" hidden>
+                    Keluar
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main id="aplikasi-terautentikasi" hidden>
+        <div class="workspace-kasir" data-role-view="cashier">
+        <header class="dashboard-kasir-header">
+            <div>
+                <p class="dashboard-admin-eyebrow">AREA KASIR</p>
+                <h2>Dashboard Kasir</h2>
+            </div>
+            <nav aria-label="Navigasi dashboard kasir">
+                <button type="button" data-kasir-view="dashboard" aria-current="page">Dashboard</button>
+                <button type="button" data-kasir-view="pos">Transaksi POS</button>
+                <button type="button" data-kasir-view="history">Riwayat Transaksi</button>
+                <button type="button" data-kasir-view="assistant">AI Assistant</button>
+            </nav>
+        </header>
+        <section class="panel-kasir" data-kasir-panel="dashboard">
+            <h2>Ringkasan Kasir</h2>
+            <div class="kartu-ringkasan-admin">
+                <article>
+                    <p>Produk aktif</p>
+                    <strong id="jumlah-produk-kasir">—</strong>
+                </article>
+                <article>
+                    <p>Produk habis</p>
+                    <strong id="jumlah-produk-habis-kasir">—</strong>
+                </article>
+            </div>
+            <button type="button" data-kasir-view="pos">Mulai transaksi</button>
+        </section>
+        <section class="panel-kasir" data-kasir-panel="pos" hidden>
+        <h2>Daftar Produk</h2>
+
+        <div class="pencarian-produk">
+            <label for="pencarian-produk">Cari produk</label>
+            <input
+                type="search"
+                id="pencarian-produk"
+                placeholder="Ketik nama produk"
+                autocomplete="off"
+            >
+        </div>
+
+        <section id="daftar-produk">
+            <p>Memuat produk...</p>
+        </section>
+                <!-- Bagian Keranjang Belanja -->
+        <section id="keranjang">
+            <h2>Keranjang Belanja</h2>
+
+            <p>Jumlah produk: <span id="jumlah-keranjang">0</span></p>
+
+            <div id="daftar-keranjang">
+                <p>Keranjang masih kosong.</p>
+            </div>
+
+            <h3>
+                Total: Rp <span id="total-keranjang">0</span>
+            </h3>
+                        <div id="checkout">
+                <h3>Pembayaran</h3>
+
+                <label for="uang-dibayar">
+                    Uang yang dibayarkan:
+                </label>
+
+                <input
+                    type="number"
+                    id="uang-dibayar"
+                    min="0"
+                    placeholder="Masukkan jumlah uang"
+                >
+
+                <button type="button" id="tombol-checkout">
+                    Checkout
+                </button>
+                <div id="hasil-transaksi" class="struk-transaksi"></div>
+            </div>
+        </section>
+        </section>
+
+        <section id="riwayat-transaksi-kasir" class="panel-kasir" data-kasir-panel="history" hidden>
+            <h2>Riwayat Transaksi Saya</h2>
+            <button id="tombol-refresh-riwayat-kasir" type="button">
+                Muat ulang
+            </button>
+            <p id="status-riwayat-kasir" role="status" aria-live="polite"></p>
+            <div class="tabel-admin-wrapper">
+                <table class="tabel-admin">
+                    <thead>
+                        <tr>
+                            <th scope="col">Transaksi</th>
+                            <th scope="col">Waktu</th>
+                            <th scope="col">Produk</th>
+                            <th scope="col">Jumlah</th>
+                            <th scope="col">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="daftar-riwayat-kasir">
+                        <tr><td colspan="5">Riwayat belum dimuat.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="ai-assistant" class="panel-kasir" data-kasir-panel="assistant" hidden aria-labelledby="judul-ai-assistant">
+            <header class="ai-assistant-header">
+                <div class="ai-assistant-identitas">
+                    <span class="ai-assistant-icon" aria-hidden="true">
+                        <svg
+                            width="24"
+                            height="24"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            focusable="false"
+                        >
+                            <path d="M12 3v2M5 10V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v2" />
+                            <rect x="4" y="10" width="16" height="10" rx="3" />
+                            <path d="M8 20v1m8-1v1" />
+                            <circle cx="9" cy="14" r="1" />
+                            <circle cx="15" cy="14" r="1" />
+                        </svg>
+                    </span>
+                    <div>
+                        <h2 id="judul-ai-assistant">Kasir AI Assistant</h2>
+                        <p class="ai-connection-status">
+                            <span id="indikator-koneksi-ai" class="ai-status-dot" aria-hidden="true"></span>
+                            <span id="status-koneksi-ai" role="status" aria-live="polite">Status belum diperiksa</span>
+                        </p>
+                    </div>
+                </div>
+                <span class="ai-assistant-badge">AI ASSISTANT</span>
+            </header>
+
+            <div
+                id="riwayat-ai"
+                class="riwayat-ai"
+                role="log"
+                aria-live="polite"
+                aria-relevant="additions"
+                aria-label="Riwayat percakapan dengan Kasir AI Assistant"
+            >
+                <article class="pesan-ai pesan-ai-assistant">
+                    <span class="pesan-ai-avatar" aria-hidden="true">
+                        <svg
+                            width="24"
+                            height="24"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            focusable="false"
+                        >
+                            <path d="M12 3v2M5 10V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v2" />
+                            <rect x="4" y="10" width="16" height="10" rx="3" />
+                            <circle cx="9" cy="14" r="1" />
+                            <circle cx="15" cy="14" r="1" />
+                        </svg>
+                    </span>
+                    <div class="pesan-ai-konten">
+                        <p class="pesan-ai-pengirim">Kasir AI Assistant</p>
+                        <p class="pesan-ai-teks">Halo! Selamat datang di Kasir AI Store. Ada yang bisa saya bantu mengenai produk atau informasi toko?</p>
+                    </div>
+                </article>
+            </div>
+
+            <div class="saran-ai" aria-label="Saran pertanyaan">
+                <p class="saran-ai-label">Coba tanyakan</p>
+                <div class="saran-ai-daftar">
+                    <button type="button" class="chip-saran-ai" data-question="Produk apa saja yang tersedia?">Produk apa saja yang tersedia?</button>
+                    <button type="button" class="chip-saran-ai" data-question="Berapa stok setiap produk?">Berapa stok setiap produk?</button>
+                    <button type="button" class="chip-saran-ai" data-question="Bagaimana cara melihat transaksi saya hari ini?">Bagaimana cara melihat transaksi saya hari ini?</button>
+                    <button type="button" class="chip-saran-ai" data-question="Bagaimana cara memproses pembayaran di POS?">Bagaimana cara memproses pembayaran di POS?</button>
+                </div>
+            </div>
+
+            <form
+                id="form-ai-assistant"
+                class="form-ai-assistant"
+                action="./"
+                method="post"
+            >
+                <label class="sr-only" for="pertanyaan-ai">Tulis pertanyaan Anda</label>
+                <div class="input-ai-wrapper">
+                    <input
+                        type="text"
+                        id="pertanyaan-ai"
+                        name="pertanyaan"
+                        placeholder="Tulis pertanyaan Anda..."
+                        autocomplete="off"
+                        required
+                    >
+                    <button type="submit" id="tombol-kirim-ai" aria-label="Kirim pertanyaan">
+                        <svg
+                            width="21"
+                            height="21"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                            focusable="false"
+                        >
+                            <path d="m22 2-7 20-4-9-9-4Z" />
+                            <path d="M22 2 11 13" />
+                        </svg>
+                        <span class="sr-only">Kirim</span>
+                    </button>
+                </div>
+                <p id="status-ai" class="status-ai" role="status" aria-live="polite"></p>
+            </form>
+        </section>
+        </div>
+
+        <section
+            id="dashboard-admin"
+            class="dashboard-admin"
+            data-role-view="admin"
+            hidden
+            aria-labelledby="judul-dashboard-admin"
+        >
+            <aside class="admin-sidebar" id="sidebar-admin" aria-label="Navigasi admin">
+                <a class="admin-brand" href="#dashboard-admin" aria-label="Kasir AI Store, Dashboard">
+                    <span class="admin-brand-mark" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 8.5 12 4l8 4.5v9L12 22l-8-4.5z" />
+                            <path d="m4.5 8.8 7.5 4.3 7.5-4.3M12 13v8.5M8 6.3l8 4.6" />
+                        </svg>
+                    </span>
+                    <span><strong>Kasir AI</strong><small>STORE MANAGEMENT</small></span>
+                </a>
+
+                <p class="admin-nav-caption">MENU UTAMA</p>
+                <nav id="navigasi-admin" class="navigasi-admin" aria-label="Navigasi dashboard admin">
+                    <button type="button" data-admin-view="dashboard" aria-current="page">
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg><span>Dashboard</span>
+                    </button>
+                    <button type="button" data-admin-view="produk">
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 7 8-4 8 4v10l-8 4-8-4z"/><path d="m4 7 8 4 8-4M12 11v10"/></svg><span>Manajemen Produk</span>
+                    </button>
+                    <button type="button" data-admin-view="stok">
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5m0 14h16"/><path d="m7 15 4-4 3 2 5-6"/><path d="M16 7h3v3"/></svg><span>Manajemen Stok</span>
+                    </button>
+                    <button type="button" data-admin-view="transaksi">
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v17H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Riwayat Transaksi</span>
+                    </button>
+                    <button type="button" data-admin-view="analisis">
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5m0 14h16"/><path d="m7 15 3-4 3 2 5-7"/><circle cx="18" cy="6" r="1"/></svg><span>Analisis Penjualan</span>
+                    </button>
+                    <button type="button" data-admin-view="prediksi">
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17h4l3-6 4 3 3-8 4 1"/><path d="M17 6h4v4"/></svg><span>Prediksi Penjualan</span>
+                    </button>
+                    <button type="button" data-admin-view="rekomendasi">
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg><span>Rekomendasi Produk</span>
+                    </button>
+                    <button type="button" data-admin-view="pengguna">
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M17 5.5a3.5 3.5 0 0 1 0 6.8M18 14a5 5 0 0 1 3 4.6V20"/></svg><span>Manajemen Pengguna</span>
+                    </button>
+                    <button type="button" data-admin-view="assistant">
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="14" rx="4"/><path d="M12 3v4M8 12h.01M16 12h.01M9 16h6"/></svg><span>AI Assistant</span>
+                    </button>
+                </nav>
+
+                <div class="admin-sidebar-bottom">
+                    <div class="admin-sidebar-account">
+                        <span class="admin-avatar" aria-hidden="true">A</span>
+                        <span><strong>Administrator</strong><small>Akses penuh</small></span>
+                    </div>
+                    <button id="tombol-logout-admin" class="admin-logout" type="button" hidden>
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>
+                        <span>Keluar</span>
+                    </button>
+                </div>
+            </aside>
+
+            <button id="overlay-sidebar-admin" class="overlay-sidebar-admin" type="button" aria-label="Tutup menu"></button>
+            <div class="admin-main">
+                <header class="admin-topbar">
+                    <div class="admin-topbar-start">
+                        <button id="tombol-sidebar-admin" class="tombol-sidebar-admin" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="sidebar-admin">
+                            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                        </button>
+                        <p class="admin-breadcrumb">Kasir AI Store <span aria-hidden="true">/</span> <strong id="judul-halaman-admin">Dashboard</strong></p>
+                    </div>
+                    <div class="admin-topbar-end">
+                        <p class="dashboard-admin-status" role="status"><span class="admin-status-dot" aria-hidden="true"></span><span>Sesi aktif</span></p>
+                        <span class="admin-topbar-profile"><span class="admin-avatar" aria-hidden="true">A</span><span>Admin</span></span>
+                    </div>
+                </header>
+
+                <div class="admin-content">
+                    <header class="dashboard-admin-header">
+                        <div>
+                            <p class="dashboard-admin-eyebrow">AREA ADMIN</p>
+                            <h2 id="judul-dashboard-admin">Selamat datang kembali</h2>
+                            <p>Ringkasan operasional dan performa toko Anda.</p>
+                        </div>
+                    </header>
+
+                    <p class="dashboard-admin-notice">
+                        Data ditampilkan dari database aktual. Setiap endpoint admin tetap
+                        memeriksa sesi, role, dan CSRF untuk operasi perubahan.
+                    </p>
+
+                    <section class="status-database-admin" aria-labelledby="judul-status-database-admin">
+                        <div class="status-database-heading">
+                            <span class="status-database-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>
+                            </span>
+                            <div><h3 id="judul-status-database-admin">Status database</h3><p>Koneksi dan tabel inti</p></div>
+                        </div>
+                        <dl>
+                            <div><dt>Koneksi</dt><dd id="koneksi-database-admin">Memeriksa…</dd></div>
+                            <div><dt>Database aktif</dt><dd id="nama-database-admin">—</dd></div>
+                            <div><dt>Produk aktif</dt><dd id="jumlah-produk-status-admin">—</dd></div>
+                            <div><dt>Total transaksi</dt><dd id="jumlah-transaksi-status-admin">—</dd></div>
+                            <div><dt>Transaksi terakhir</dt><dd id="transaksi-terakhir-status-admin">—</dd></div>
+                            <div><dt>Tabel autentikasi</dt><dd id="tabel-autentikasi-admin">—</dd></div>
+                        </dl>
+                        <p id="pesan-status-database-admin" role="status" aria-live="polite"></p>
+                    </section>
+
+                    <section class="panel-admin" data-admin-panel="dashboard">
+                <h3>Ringkasan</h3>
+                <div class="kartu-ringkasan-admin">
+                    <article>
+                        <span class="stat-icon stat-icon-blue" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 7 8-4 8 4v10l-8 4-8-4z"/><path d="m4 7 8 4 8-4M12 11v10"/></svg></span>
+                        <p>Produk aktif</p>
+                        <strong id="jumlah-produk-admin">—</strong>
+                    </article>
+                    <article>
+                        <span class="stat-icon stat-icon-amber" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.8 19h18.4L12 3Z"/><path d="M12 9v4m0 3h.01"/></svg></span>
+                        <p>Produk dengan stok rendah (≤ 5)</p>
+                        <strong id="jumlah-stok-rendah-admin">—</strong>
+                    </article>
+                    <article>
+                        <span class="stat-icon stat-icon-violet" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v17H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+                        <p>Total transaksi</p>
+                        <strong id="jumlah-transaksi-dashboard-admin">—</strong>
+                    </article>
+                    <article>
+                        <span class="stat-icon stat-icon-green" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
+                        <p>Total omzet</p>
+                        <strong id="omzet-dashboard-admin">—</strong>
+                    </article>
+                    <article>
+                        <span class="stat-icon stat-icon-cyan" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5m0 14h16"/><path d="m7 15 3-4 3 2 5-7"/></svg></span>
+                        <p>Rata-rata transaksi</p>
+                        <strong id="rata-transaksi-dashboard-admin">—</strong>
+                    </article>
+                </div>
+                <p id="status-dashboard-admin" role="status" aria-live="polite"></p>
+                <div class="grafik-admin"><canvas id="grafik-omzet-admin" aria-label="Grafik omzet harian"></canvas></div>
+                <div class="grafik-admin"><canvas id="grafik-transaksi-admin" aria-label="Grafik transaksi harian"></canvas></div>
+                <div class="grafik-admin"><canvas id="grafik-terlaris-admin" aria-label="Grafik produk terlaris"></canvas></div>
+                <div class="dashboard-detail-grid">
+                    <section>
+                        <h4>Stok terendah</h4>
+                        <ul id="produk-stok-terendah-admin"></ul>
+                            </section>
+                    <section>
+                        <h4>Stok tertinggi</h4>
+                        <ul id="produk-stok-tertinggi-admin"></ul>
+                    </section>
+                    <section>
+                        <h4>Transaksi terbaru</h4>
+                        <ul id="aktivitas-terbaru-admin"></ul>
+                    </section>
+                </div>
+            </section>
+
+            <section class="panel-admin" data-admin-panel="produk" hidden>
+                <h3>Manajemen Produk</h3>
+                <p class="catatan-admin">Produk nonaktif tetap terlihat untuk menjaga pengelolaan dan histori transaksi.</p>
+                <p
+                    id="status-admin-produk"
+                    class="status-admin-produk"
+                    role="status"
+                    aria-live="polite"
+                ></p>
+                <label class="pencarian-admin" for="pencarian-produk-admin">
+                    Cari produk
+                    <input
+                        id="pencarian-produk-admin"
+                        type="search"
+                        placeholder="Ketik nama produk"
+                        autocomplete="off"
+                    >
+                </label>
+                <form id="form-produk-admin">
+                    <input id="id-produk-edit-admin" type="hidden">
+                    <fieldset class="form-admin-terkunci" disabled>
+                        <legend id="judul-form-produk-admin">Tambah produk</legend>
+                        <label>
+                            Nama produk
+                            <input
+                                id="nama-produk-admin"
+                                type="text"
+                                maxlength="255"
+                                required
+                            >
+                        </label>
+                        <label>
+                            Harga
+                            <input
+                                id="harga-produk-admin"
+                                type="number"
+                                min="1"
+                                step="1"
+                                required
+                            >
+                        </label>
+                        <label>
+                            Stok awal
+                            <input
+                                id="stok-awal-produk-admin"
+                                type="number"
+                                min="0"
+                                step="1"
+                                required
+                            >
+                        </label>
+                        <button id="simpan-produk-admin" type="submit">
+                            Tambah produk
+                        </button>
+                        <button id="batal-edit-produk-admin" type="button" disabled>
+                            Batal edit
+                        </button>
+                    </fieldset>
+                </form>
+                <div class="tabel-admin-wrapper">
+                    <table class="tabel-admin">
+                        <thead>
+                            <tr>
+                                <th scope="col">Produk</th>
+                                <th scope="col">Harga</th>
+                                <th scope="col">Stok</th>
+                                <th scope="col">Status stok</th>
+                                <th scope="col">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="daftar-produk-admin">
+                            <tr><td colspan="5">Memuat katalog produk…</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="panel-admin" data-admin-panel="stok" hidden>
+                <h3>Manajemen Stok</h3>
+                <p class="catatan-admin">
+                    Penyesuaian memakai endpoint backend transaksional dan hanya
+                    aktif setelah otorisasi admin tersedia.
+                </p>
+                <p
+                    id="status-admin-stok"
+                    class="status-admin-produk"
+                    role="status"
+                    aria-live="polite"
+                ></p>
+                <form id="form-stok-admin">
+                    <fieldset class="form-admin-terkunci" disabled>
+                        <legend>Penyesuaian stok</legend>
+                        <label>
+                            Produk
+                            <select id="produk-pilihan-stok-admin" required>
+                                <option value="">Pilih produk</option>
+                            </select>
+                        </label>
+                        <label>
+                            Jumlah perubahan
+                            <input
+                                id="jumlah-perubahan-stok-admin"
+                                type="number"
+                                min="1"
+                                step="1"
+                                required
+                            >
+                        </label>
+                        <button type="submit" value="tambah">Tambah stok</button>
+                        <button type="submit" value="kurangi">Kurangi stok</button>
+                    </fieldset>
+                </form>
+            </section>
+
+            <section class="panel-admin" data-admin-panel="transaksi" hidden>
+                <h3>Riwayat Transaksi</h3>
+                <label>Dari tanggal <input id="filter-transaksi-dari-admin" type="date"></label>
+                <label>Sampai tanggal <input id="filter-transaksi-sampai-admin" type="date"></label>
+                <label>Cari ID atau produk <input id="filter-transaksi-cari-admin" type="search" maxlength="100"></label>
+                <button id="tombol-refresh-riwayat-admin" type="button">
+                    Muat ulang
+                </button>
+                <p id="status-riwayat-admin" role="status" aria-live="polite"></p>
+                <p id="ringkasan-riwayat-admin" class="catatan-admin"></p>
+                <div class="tabel-admin-wrapper">
+                    <table class="tabel-admin">
+                        <thead>
+                            <tr>
+                                <th scope="col">Transaksi</th>
+                                <th scope="col">Waktu</th>
+                                <th scope="col">Produk</th>
+                                <th scope="col">Jumlah</th>
+                                <th scope="col">Total</th>
+                                <th scope="col">Pembayaran / kembalian</th>
+                                <th scope="col">Detail</th>
+                            </tr>
+                        </thead>
+                        <tbody id="daftar-riwayat-admin">
+                            <tr><td colspan="7">Riwayat belum dimuat.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div id="detail-transaksi-admin" aria-live="polite"></div>
+            </section>
+
+            <section class="panel-admin" data-admin-panel="analisis" hidden>
+                <h3>Analisis Penjualan</h3>
+                <label>Dari tanggal <input id="filter-analisis-dari-admin" type="date"></label>
+                <label>Sampai tanggal <input id="filter-analisis-sampai-admin" type="date"></label>
+                <button id="tombol-muat-analisis-admin" type="button">
+                    Muat analisis
+                </button>
+                <p id="status-analisis-admin" role="status" aria-live="polite"></p>
+                <p id="perbandingan-analisis-admin" class="catatan-admin"></p>
+                <div class="kartu-ringkasan-admin">
+                    <article><p>Total omzet</p><strong id="omzet-admin">—</strong></article>
+                    <article><p>Jumlah transaksi</p><strong id="transaksi-admin">—</strong></article>
+                    <article><p>Rata-rata transaksi</p><strong id="rata-rata-admin">—</strong></article>
+                    <article><p>Produk terjual</p><strong id="unit-terjual-admin">—</strong></article>
+                </div>
+                <div class="grafik-admin"><canvas id="grafik-analisis-omzet-admin" aria-label="Grafik omzet harian"></canvas></div>
+                <div class="grafik-admin"><canvas id="grafik-analisis-transaksi-admin" aria-label="Grafik transaksi harian"></canvas></div>
+                <div class="grafik-admin"><canvas id="grafik-kontribusi-admin" aria-label="Grafik pendapatan per produk"></canvas></div>
+                <h4>Penjualan per produk</h4>
+                <div class="tabel-admin-wrapper">
+                    <table class="tabel-admin">
+                        <thead><tr><th>Produk</th><th>Unit terjual</th><th>Pendapatan</th></tr></thead>
+                        <tbody id="analisis-produk-admin"><tr><td colspan="3">Analisis belum dimuat.</td></tr></tbody>
+                    </table>
+                </div>
+                <h4>Omzet harian</h4>
+                <div id="analisis-harian-admin" class="analisis-harian-admin"></div>
+            </section>
+
+            <section class="panel-admin" data-admin-panel="pengguna" hidden>
+                <h3>Manajemen Pengguna</h3>
+                <label>Cari akun <input id="pencarian-pengguna-admin" type="search" maxlength="100"></label>
+                <button id="tombol-refresh-pengguna-admin" type="button">Muat akun</button>
+                <p id="status-pengguna-admin" role="status" aria-live="polite"></p>
+                <form id="form-pengguna-admin">
+                    <fieldset class="form-admin-terkunci" disabled>
+                        <legend>Tambah akun</legend>
+                        <label>Email <input id="email-pengguna-admin" type="email" maxlength="254" required></label>
+                        <label>Password sementara <input id="password-pengguna-admin" type="password" minlength="1" autocomplete="new-password" required></label>
+                        <label>Peran
+                            <select id="role-pengguna-admin" required>
+                                <option value="admin">Admin</option>
+                            </select>
+                        </label>
+                        <button type="submit">Buat akun</button>
+                    </fieldset>
+                </form>
+                <div class="tabel-admin-wrapper">
+                    <table class="tabel-admin">
+                        <thead><tr><th>Email</th><th>Peran</th><th>Status</th><th>Aksi</th></tr></thead>
+                        <tbody id="daftar-pengguna-admin"><tr><td colspan="4">Daftar akun belum dimuat.</td></tr></tbody>
+                    </table>
+                </div>
+                <section aria-labelledby="judul-manajemen-kasir">
+                    <h4 id="judul-manajemen-kasir">Manajemen Akun Kasir</h4>
+                    <p>Akun kasir yang memiliki riwayat transaksi dinonaktifkan, bukan dihapus.</p>
+                    <label for="pencarian-kasir-admin">Cari kasir</label>
+                    <input id="pencarian-kasir-admin" type="search" maxlength="100">
+                    <label for="filter-status-kasir-admin">Status akun</label>
+                    <select id="filter-status-kasir-admin">
+                        <option value="">Semua status</option>
+                        <option value="true">Aktif</option>
+                        <option value="false">Nonaktif</option>
+                    </select>
+                    <button id="tombol-refresh-kasir-admin" type="button">Muat kasir</button>
+                    <form id="form-kasir-admin">
+                        <fieldset class="form-admin-terkunci" disabled>
+                            <legend>Tambah akun kasir</legend>
+                            <label for="nama-kasir-admin">Nama lengkap</label>
+                            <input id="nama-kasir-admin" type="text" maxlength="150" required>
+                            <label for="email-kasir-admin">Email</label>
+                            <input id="email-kasir-admin" type="email" maxlength="254" required>
+                            <label for="password-kasir-admin">Password awal</label>
+                            <input id="password-kasir-admin" type="password" autocomplete="new-password" required>
+                            <label for="konfirmasi-password-kasir-admin">Konfirmasi password</label>
+                            <input id="konfirmasi-password-kasir-admin" type="password" autocomplete="new-password" required>
+                            <button type="submit">Buat akun kasir</button>
+                        </fieldset>
+                    </form>
+                    <p id="status-kasir-admin" role="status" aria-live="polite"></p>
+                    <div class="tabel-admin-wrapper">
+                        <table class="tabel-admin">
+                            <thead><tr><th>Nama</th><th>Email</th><th>Status</th><th>Dibuat</th><th>Aksi</th></tr></thead>
+                            <tbody id="daftar-kasir-admin"><tr><td colspan="5">Daftar kasir belum dimuat.</td></tr></tbody>
+                        </table>
+                    </div>
+                </section>
+            </section>
+
+            <section class="panel-admin" data-admin-panel="prediksi" hidden>
+                <h3>Prediksi Penjualan</h3>
+                <button id="tombol-muat-prediksi-admin" type="button">
+                    Jalankan prediksi
+                </button>
+                <p id="status-prediksi-admin" role="status" aria-live="polite"></p>
+                <p id="periode-prediksi-admin" class="catatan-admin"></p>
+                <div id="hasil-prediksi-admin"></div>
+            </section>
+
+            <section class="panel-admin" data-admin-panel="rekomendasi" hidden>
+                <h3>Rekomendasi Produk</h3>
+                <form id="form-rekomendasi-admin">
+                    <label class="pencarian-admin" for="nama-produk-rekomendasi-admin">
+                        Produk sebagai pemicu
+                        <input id="nama-produk-rekomendasi-admin" type="text" maxlength="255" required>
+                    </label>
+                    <button id="tombol-rekomendasi-admin" type="submit">
+                        Cari rekomendasi
+                    </button>
+                </form>
+                <p id="status-rekomendasi-admin" role="status" aria-live="polite"></p>
+                <div id="hasil-rekomendasi-admin"></div>
+            </section>
+
+                    <section class="panel-admin panel-ai-admin" data-admin-panel="assistant" hidden>
+                        <div class="ai-admin-card">
+                            <header class="ai-admin-header">
+                                <span class="ai-admin-logo" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="14" rx="4"/><path d="M12 3v4M8 12h.01M16 12h.01M9 16h6"/></svg>
+                                </span>
+                                <div><h3>AI Assistant</h3><p>Asisten analisis untuk membantu memahami kondisi toko Anda.</p></div>
+                                <span class="ai-admin-online"><i aria-hidden="true"></i>Siap membantu</span>
+                            </header>
+                            <div id="riwayat-ai-admin" class="riwayat-ai-admin" role="log" aria-live="polite" aria-relevant="additions text" aria-label="Riwayat percakapan AI Assistant">
+                                <article class="pesan-ai-admin pesan-ai-admin-assistant">
+                                    <span class="pesan-ai-admin-avatar" aria-hidden="true">AI</span>
+                                    <div class="pesan-ai-admin-content">
+                                        <strong>AI Assistant</strong>
+                                        <p class="pesan-ai-admin-text">AI Admin siap membantu pertanyaan operasional.</p>
+                                    </div>
+                                </article>
+                            </div>
+                            <div class="ai-admin-suggestions" aria-label="Contoh pertanyaan">
+                                <p>Mulai dengan bertanya</p>
+                                <div>
+                                    <button type="button" data-admin-question="Bagaimana kondisi penjualan toko?">Bagaimana kondisi penjualan toko?</button>
+                                    <button type="button" data-admin-question="Produk apa yang paling laris?">Produk apa yang paling laris?</button>
+                                    <button type="button" data-admin-question="Produk apa yang perlu ditambah stoknya?">Produk apa yang perlu ditambah stoknya?</button>
+                                    <button type="button" data-admin-question="Berikan rekomendasi strategi penjualan.">Rekomendasi strategi penjualan</button>
+                                </div>
+                            </div>
+                            <form id="form-ai-assistant-admin" class="form-ai-assistant-admin">
+                                <label class="sr-only" for="pertanyaan-ai-admin">Tulis pertanyaan Anda</label>
+                                <div class="ai-admin-composer">
+                                    <textarea id="pertanyaan-ai-admin" maxlength="1000" rows="1" placeholder="Tanyakan tentang penjualan, stok, atau strategi toko..." required></textarea>
+                                    <button id="tombol-kirim-ai-admin" type="submit" aria-label="Kirim pertanyaan" disabled>
+                                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                                    </button>
+                                </div>
+                                <div class="ai-admin-composer-meta"><p id="status-ai-admin" role="status" aria-live="polite"></p><span>Enter untuk kirim · Shift + Enter untuk baris baru</span></div>
+                            </form>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </section>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+    <script src="./script.js?v=20261214-admin-ui"></script>
+
+</body>
+</html>

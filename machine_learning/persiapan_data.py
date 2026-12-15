@@ -23,8 +23,6 @@ def ambil_dataset_penjualan():
     produk_aktif AS (
         SELECT id, nama
         FROM produk
-        WHERE aktif = 1
-        AND nama NOT LIKE '%Test%'
     ),
     penjualan_harian AS (
         SELECT
@@ -46,6 +44,7 @@ def ambil_dataset_penjualan():
     LEFT JOIN penjualan_harian ph
         ON rt.tanggal = ph.tanggal
         AND pa.id = ph.produk_id
+    WHERE rt.tanggal IS NOT NULL
     ORDER BY rt.tanggal ASC, pa.id ASC
     """
 

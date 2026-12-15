@@ -1,30 +1,34 @@
+import unittest
+from unittest.mock import patch
+
 from database import simpan_transaksi
 
-daftar_barang = [
-    {
-        #"produk_id": 1,
-        "nama": "Buku",
-        "harga": 10000,
-        "jumlah": 2,
-        "subtotal": 20000
-    },
-    {
-        "produk_id": 2,
-        "nama": "Pensil",
-        "harga": 3000,
-        "jumlah": 3,
-        "subtotal": 9000
-    }
-]
 
-try:
-    simpan_transaksi(
-        daftar_barang,
-        total=29000,
-        uang_diterima=30000,
-        kembalian=1000
-    )
+class TestValidasiTransaksi(unittest.TestCase):
+    def test_detail_tidak_lengkap_ditolak_sebelum_koneksi(self):
+        daftar_barang = [
+            {
+                "nama": "Produk",
+                "harga": 1000,
+                "jumlah": 1,
+                "subtotal": 1000,
+            }
+        ]
 
-except ValueError as error:
-    print("Validasi berhasil menangkap kesalahan:")
-    print(error)
+        with patch("database.get_connection") as get_connection:
+            with self.assertRaisesRegex(
+                ValueError,
+                "Data barang tidak lengkap",
+            ):
+                simpan_transaksi(
+                    daftar_barang,
+                    total=1000,
+                    uang_diterima=1000,
+                    kembalian=0,
+                )
+
+        get_connection.assert_not_called()
+
+
+if __name__ == "__main__":
+    unittest.main()
