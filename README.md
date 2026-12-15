@@ -1,684 +1,325 @@
-# Proyek Kasir AI
+# Kasir AI Store
 
-Aplikasi kasir berbasis Python dengan database MySQL, REST API menggunakan FastAPI, analisis penjualan, Machine Learning, dan AI Assistant menggunakan Ollama.
+**Aplikasi point of sale berbasis web dengan analisis penjualan, machine learning, dan AI Assistant.**
 
-Aplikasi operasional memiliki dua role: `admin` dan `cashier`. Frontend
-menampilkan dashboard dan navigasi sesuai role; backend memeriksa sesi, role,
-serta CSRF pada setiap operasi sensitif. Database aplikasi saat ini dikunci
-ke `db_kasir`; koneksi dengan `DB_NAME` lain ditolak.
+Kasir AI Store menggabungkan alur kasir dan pengelolaan toko dalam satu aplikasi. Backend FastAPI melayani frontend HTML, CSS, dan JavaScript, menyimpan data pada MySQL `db_kasir`, serta menyediakan analisis berbasis transaksi aktual. Fitur AI generatif menggunakan Ollama secara terpisah dari database.
 
-## Fitur Utama
+## Ringkasan
 
-### 1. Sistem Kasir
-- Menampilkan daftar produk.
-- Melakukan transaksi penjualan.
-- Menghitung total belanja, uang pembayaran, dan kembalian.
-- Menyimpan transaksi ke database MySQL.
-- Mengelola stok produk.
-- Riwayat kasir dibatasi pada transaksi milik akun yang sedang masuk.
+Proyek ini ditujukan untuk membantu operasional toko: kasir dapat memproses penjualan dan melihat transaksi miliknya, sedangkan admin dapat mengelola produk, stok, pengguna, dan memantau kinerja penjualan. Implementasi juga menjadi portofolio penerapan API, autentikasi berbasis role, pemrosesan data, prediksi, association-rule mining, dan integrasi model bahasa lokal.
 
-### 2. Dashboard Admin dan Produk
-- KPI aktual: produk aktif, stok rendah (≤ 5), jumlah transaksi, omzet, dan
-  rata-rata transaksi.
-- Pengelolaan produk aktif/nonaktif, harga, stok, dan penonaktifan yang menjaga
-  histori transaksi.
-- Grafik omzet, jumlah transaksi harian, dan produk terlaris menggunakan
-  Chart.js dari CDN versi 4.4.7.
-- Filter periode untuk analisis dan pencarian/filter tanggal riwayat transaksi.
+## Tampilan aplikasi
 
-### 3. Manajemen Pengguna
-- Pembuatan akun admin melalui formulir admin; manajemen kasir khusus dengan
-  nama, email, password awal, pencarian, filter status, edit, aktivasi, dan
-  reset password.
-- Role akun kasir ditetapkan backend; operasi kasir tidak mengizinkan perubahan
-  role atau penghapusan fisik.
-- Hash Argon2id sesuai implementasi aplikasi; perubahan password atau
-  penonaktifan mencabut sesi.
-- Tidak ada penghapusan fisik akun dari UI. Admin tidak dapat menonaktifkan
-  dirinya sendiri atau admin aktif terakhir.
+Belum ada screenshot aplikasi yang dilacak di repository ini. README ini tidak menyertakan path gambar yang belum tersedia.
 
-### 4. Analisis Penjualan
-- Menampilkan produk terlaris.
-- Menampilkan ringkasan penjualan.
-- Menghitung pendapatan produk.
-- Menganalisis omzet harian.
-- Menghitung rata-rata penjualan.
-- Menganalisis kebutuhan stok berdasarkan rata-rata penjualan, lead time, dan safety stock.
+## Fitur
 
-### 5. Machine Learning
-- Mempersiapkan dataset penjualan.
-- Memprediksi jumlah penjualan per produk menggunakan moving average tiga hari.
-- Menampilkan MAE walk-forward dan baseline naive jika tersedia data evaluasi.
-- Memberikan rekomendasi produk menggunakan algoritma Apriori.
+### Admin
 
-### 6. AI Assistant
-- Menjawab pertanyaan mengenai data penjualan.
-- Menggunakan data aktual dari database sebagai konteks jawaban.
-- Menggunakan model Qwen 2.5 3B melalui Ollama.
-- Terintegrasi dengan REST API melalui endpoint `/assistant`.
+- Dashboard dengan ringkasan operasional, statistik penjualan, dan grafik dari data backend.
+- Manajemen produk: tambah, edit, cari, aktifkan/nonaktifkan, dan hapus dengan mempertahankan produk yang memiliki riwayat transaksi.
+- Manajemen stok: ringkasan dan kondisi stok serta penyesuaian melalui endpoint backend.
+- Riwayat dan detail transaksi dengan pencarian dan filter tanggal.
+- Analisis penjualan berdasarkan rentang tanggal.
+- Prediksi unit penjualan per produk.
+- Rekomendasi produk berdasarkan pola transaksi.
+- Manajemen akun admin dan kasir, termasuk status akun dan reset password.
+- AI Assistant dengan konteks analisis yang dibatasi sesuai role.
 
-## Teknologi yang Digunakan
+### Cashier
 
-| Teknologi | Kegunaan |
+- Melihat katalog produk aktif.
+- Mengelola keranjang, menghitung pembayaran dan kembalian, melakukan checkout, serta menampilkan struk.
+- Melihat riwayat dan detail transaksi milik akun yang sedang masuk.
+- Menggunakan AI Assistant dengan konteks yang dibatasi sesuai otorisasi kasir.
+
+### Fitur analitik dan AI
+
+- **AI Assistant:** data kontekstual berasal dari backend dan database aplikasi. Pertanyaan operasional tertentu dijawab dengan perhitungan deterministik; pertanyaan lain dapat diteruskan ke model lokal Ollama. Ketersediaan jawaban generatif bergantung pada layanan Ollama yang dapat dijangkau backend.
+- **Prediksi penjualan:** endpoint Admin menggunakan moving average tiga hari dari penjualan harian per produk. Prediksi hanya tersedia jika data produk mencukupi, tidak menghasilkan nilai negatif, dan tanggal prediksi adalah satu hari setelah tanggal data terakhir. MAE dan baseline naive ditampilkan jika tersedia cukup data evaluasi. Hasilnya merupakan estimasi, bukan jaminan penjualan.
+- **Rekomendasi produk:** aturan asosiasi Apriori dihitung dari transaksi aktual. Implementasi mensyaratkan sedikitnya tiga transaksi, support minimum 10%, dan confidence minimum 30%; hasil menyertakan support, confidence, dan lift. Jika tidak ada aturan yang memenuhi syarat, API mengembalikan alasan—bukan rekomendasi buatan.
+
+## Teknologi
+
+| Teknologi | Penggunaan |
 |---|---|
-| Python | Bahasa pemrograman utama |
-| MySQL | Database |
-| FastAPI | REST API |
-| Pydantic | Validasi data API |
-| Pandas | Pengolahan data |
-| Matplotlib | Visualisasi data |
-| Scikit-learn | Machine Learning |
-| MLxtend | Algoritma Apriori |
-| Ollama | Menjalankan model AI lokal |
-| Qwen 2.5 3B | Model bahasa untuk AI Assistant |
-| Chart.js 4.4.7 | Grafik dashboard dan analisis melalui CDN pinned |
-| Git & GitHub | Version control |
+| Python | Backend, utilitas, analisis, dan machine learning |
+| FastAPI | REST API dan dokumentasi OpenAPI |
+| MySQL | Penyimpanan produk, stok, transaksi, pengguna, dan sesi |
+| `mysql-connector-python` | Koneksi MySQL |
+| Pandas | Persiapan dan agregasi data |
+| scikit-learn | Eksperimen model pada modul prediksi terpisah |
+| MLxtend | Frequent itemsets untuk Apriori |
+| Matplotlib | Visualisasi pada modul analisis Python |
+| HTML, CSS, JavaScript | Antarmuka web |
+| Chart.js 4.4.7 | Grafik dashboard dan analisis melalui jsDelivr CDN |
+| Ollama, Qwen 2.5 3B | AI Assistant lokal |
+| Argon2id | Hash password |
 
-## Struktur Proyek
+## Arsitektur dan alur data
+
+```text
+Browser (frontend)
+       │ HTTP + session cookie + CSRF token
+       ▼
+FastAPI (api.py)
+       ├── autentikasi, role, dan otorisasi
+       ├── logika transaksi, analisis, dan AI
+       ├── modul machine_learning/
+       └── database.py ──► MySQL db_kasir
+                         ├── produk
+                         ├── transaksi / detail_transaksi
+                         ├── app_users
+                         └── app_sessions
+
+AI Assistant ──► Ollama yang dapat dijangkau backend (opsional untuk jawaban generatif)
+```
+
+Frontend web disajikan sebagai berkas statis dan berkomunikasi dengan FastAPI. Backend membaca dan memperbarui database melalui helper di `database.py`; konfigurasi aplikasi hanya mengizinkan `DB_NAME=db_kasir`. Analisis, prediksi, dan rekomendasi memakai data yang diperoleh dari database, bukan dataset contoh aplikasi.
+
+## Struktur repository
+
+Daftar berikut mencerminkan file yang dilacak Git:
 
 ```text
 proyek-kasir-ai/
-│
+├── .gitignore
+├── README.md
 ├── analisis_penjualan.py
 ├── api.py
+├── auth.py
 ├── cek_database.py
 ├── cek_riwayat.py
 ├── cek_stok.py
 ├── database.py
 ├── main.py
-├── auth.py
 ├── password_hashing.py
-├── user_management.py
 ├── provision_admin.py
 ├── provision_cashier.py
 ├── requirements.txt
-├── test_api.py
-├── test_admin_features.py
-├── test_machine_learning_pos.py
-├── test_user_management.py
-├── test_provision_cashier.py
-├── test_utils.py
-├── test_validasi_database.py
-├── test_validasi_transaksi.py
+├── user_management.py
 ├── utils.py
-│
 ├── frontend/
 │   ├── index.html
-│   ├── style.css
-│   └── script.js
-│
-├── migrations/
-│   └── 002_admin_cashier_final.sql
-│
+│   ├── script.js
+│   └── style.css
 ├── machine_learning/
 │   ├── persiapan_data.py
 │   ├── prediksi_penjualan.py
 │   ├── prediksi_produk.py
 │   └── rekomendasi_produk.py
-│
-└── README.md
+├── migrations/
+│   ├── 001_auth_role_migration.sql
+│   ├── 001_auth_role_test_plan.md
+│   ├── 002_admin_cashier_final.sql
+│   └── 003_auth_schema_db_kasir.sql
+├── test_admin_features.py
+├── test_api.py
+├── test_auth.py
+├── test_database_config.py
+├── test_machine_learning_pos.py
+├── test_migration_db_kasir.py
+├── test_password_hashing.py
+├── test_provision_admin.py
+├── test_provision_cashier.py
+├── test_user_management.py
+├── test_utils.py
+├── test_validasi_database.py
+└── test_validasi_transaksi.py
 ```
 
-`migrations/002_admin_cashier_final.sql` adalah prosedur lama yang dikunci ke
-`db_kasir_auth_test`; jangan jalankan pada `db_kasir`. Rancangan baru
-`migrations/003_auth_schema_db_kasir.sql` menyiapkan tabel auth kosong dan
-relasi nullable transaksi khusus `db_kasir`, tetapi belum dijalankan. Metadata
-yang diberikan operator menunjukkan `app_users`, `app_sessions`, dan
-`transaksi.user_id` belum ada. `001_auth_role_migration.sql` adalah draft yang
-disupersesi dan tidak boleh digunakan.
+`main.py` menyediakan alur kasir berbasis terminal; UI web menggunakan `frontend/` dan `api.py`. Modul `machine_learning/prediksi_penjualan.py` adalah eksperimen Random Forest terpisah; endpoint prediksi aplikasi saat ini memakai moving average di `machine_learning/prediksi_produk.py`.
 
-Keterangan:
-- `main.py`: Program utama aplikasi kasir.
-- `database.py`: Koneksi database dan operasi data.
-- `api.py`: REST API dan integrasi AI Assistant.
-- `analisis_penjualan.py`: Analisis penjualan dan kebutuhan stok.
-- `utils.py`: Fungsi pendukung aplikasi.
-- `machine_learning/`: Modul persiapan data, prediksi, dan rekomendasi produk.
-- `frontend/index.html`: Halaman login dan dashboard admin/kasir.
-- `frontend/style.css`: Tampilan dan tata letak website.
-- `frontend/script.js`: Memuat produk, mengelola keranjang dan checkout, mencetak struk, serta berkomunikasi dengan API untuk transaksi dan AI Assistant.
-- `test_api.py`: Pengujian API berbasis mock; tes lama yang membutuhkan MySQL dilewati.
-- `test_utils.py`: Pengujian otomatis fungsi utilitas.
-- `test_validasi_database.py`: Skrip pengujian validasi database.
-- `test_validasi_transaksi.py`: Skrip pengujian validasi transaksi.
-- `cek_database.py`, `cek_riwayat.py`, dan `cek_stok.py`: Skrip untuk memeriksa data database.
-- `requirements.txt`: Daftar dependencies Python.
+## Persyaratan sistem
 
-## Persiapan dan Instalasi
+- Linux atau WSL untuk perintah pada panduan ini.
+- Python 3.10 atau lebih baru.
+- MySQL 8.0 atau lebih baru, dengan skema aplikasi `db_kasir` tersedia.
+- Akun MySQL dengan hak minimum yang diperlukan aplikasi.
+- Ollama dan model `qwen2.5:3b` jika ingin memakai jawaban AI generatif.
+- Browser modern. Browser memerlukan akses ke jsDelivr CDN agar Chart.js dapat dimuat.
 
-### 1. Clone Repository
+## Instalasi
+
+Clone repository, lalu masuk ke direktori proyek:
 
 ```bash
 git clone https://github.com/mugi-raharjo/proyek-kasir-ai.git
 cd proyek-kasir-ai
 ```
 
-### 2. Buat Virtual Environment
+Buat dan aktifkan virtual environment:
 
 ```bash
 python -m venv .venv
-```
-
-Aktifkan virtual environment.
-
-Windows PowerShell:
-
-```powershell
-.venv\Scripts\Activate.ps1
-```
-
-Linux / WSL:
-
-```bash
 source .venv/bin/activate
 ```
 
-### 3. Install Dependencies
+Pasang dependensi yang tercantum di `requirements.txt`:
 
 ```bash
+python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-Daftar dependencies:
+File requirements saat ini mencantumkan `mysql-connector-python`, `python-dotenv`, `argon2-cffi>=23.1.0`, `pandas`, `matplotlib`, `fastapi[standard]`, `scikit-learn`, dan `mlxtend`. Versi selain batas minimum Argon2id belum dipatok dalam file dependensi.
 
-```text
-mysql-connector-python
-python-dotenv
-pandas
-matplotlib
-fastapi[standard]
-scikit-learn
-mlxtend
-```
+## Konfigurasi lokal
 
-### 4. Konfigurasi Database
-
-Target aplikasi adalah `db_kasir`. Aplikasi menolak `DB_NAME` yang kosong atau
-bukan `db_kasir`; tidak ada fallback ke `db_kasir_auth_test` atau
-`db_kasir_test`.
-
-Metadata skema yang diberikan menunjukkan tabel bisnis `produk`, `transaksi`,
-dan `detail_transaksi` tersedia, tetapi tabel autentikasi `app_users` dan
-`app_sessions` serta `transaksi.user_id` belum ada. Pekerjaan ini tidak membuka
-koneksi database. Jangan membuat data contoh, menganggap fitur login siap,
-atau menjalankan provisioning sebelum skema auth dipersiapkan dan diverifikasi
-manual. Jangan memindahkan atau menghapus riwayat transaksi.
-
-Buat file `.env` di direktori utama proyek:
+Buat `.env` di direktori root proyek. Contoh berikut berisi placeholder; ganti sesuai lingkungan lokal:
 
 ```env
-DB_HOST=<host-mysql>
+DB_HOST=localhost
 DB_PORT=3306
-DB_USER=<username>
-DB_PASSWORD=<password>
+DB_USER=<username-mysql>
+DB_PASSWORD=<password-mysql>
 DB_NAME=db_kasir
-OLLAMA_URL=http://<host-ollama-yang-dapat-dijangkau>:11434/api/chat
+
+OLLAMA_URL=http://<host-ollama-yang-dapat-dijangkau-backend>:11434/api/chat
 OLLAMA_MODEL=qwen2.5:3b
 ```
 
-Ganti nilai dalam tanda `<...>` dengan konfigurasi lokal yang sesuai. Backend
-hanya mengizinkan `DB_NAME=db_kasir`. `OLLAMA_URL` adalah alamat API
-Ollama yang dapat dijangkau oleh backend.
+`DB_USER` dan `DB_PASSWORD` wajib dikonfigurasi. `DB_HOST` dan `DB_PORT` secara default menggunakan `localhost` dan `3306`, tetapi dapat ditetapkan eksplisit. Aplikasi menolak nama database selain `db_kasir`; mengganti `DB_NAME` bukan cara untuk memilih database uji. File `.env` diabaikan oleh `.gitignore` dan tidak boleh dimasukkan ke repository.
 
-File `.env` berisi konfigurasi lokal. Jangan memasukkan kredensial nyata ke dokumentasi atau mengunggah file `.env` ke GitHub.
+`OLLAMA_URL` harus menunjuk ke endpoint `/api/chat` yang benar-benar dapat diakses dari proses backend. Jangan menganggap `localhost` selalu tepat: alamatnya berbeda bila backend dan Ollama berjalan di host, container, atau namespace jaringan yang berbeda. Jangan membuka layanan Ollama ke jaringan yang lebih luas dari kebutuhan.
 
-## Menjalankan Aplikasi
+## Status skema dan migrasi
 
-### 1. Program Kasir
+Pada lingkungan proyek yang didokumentasikan, skema autentikasi telah diterapkan secara manual pada `db_kasir`; tabel `app_users` dan `app_sessions` tersedia. Kolom `transaksi.user_id` bertipe nullable. Riwayat transaksi lama dipertahankan dan tidak otomatis diberi pemilik.
 
-```bash
-python main.py
-```
+Jangan menjalankan migrasi ulang pada database aplikasi yang sudah memiliki skema tersebut. Repository tidak menjalankan migrasi otomatis:
 
-### 2. Analisis Penjualan
+- [`migrations/003_auth_schema_db_kasir.sql`](migrations/003_auth_schema_db_kasir.sql) adalah rencana migrasi manual khusus `db_kasir`. DDL-nya dikomentari sebagai blok untuk ditinjau; perintah yang tidak dikomentari hanya pemeriksaan dan variabel sesi. File ini merupakan referensi implementasi historis, bukan perintah untuk diterapkan ulang pada database yang sudah disiapkan.
+- [`migrations/001_auth_role_migration.sql`](migrations/001_auth_role_migration.sql) adalah draft yang telah disupersesi dan mengarah ke skema uji `db_kasir_auth_test`. Jangan gunakan sebagai migrasi aktif.
+- [`migrations/002_admin_cashier_final.sql`](migrations/002_admin_cashier_final.sql) adalah migrasi manual untuk `db_kasir_auth_test`, bukan `db_kasir`. Jangan jalankan pada database aplikasi utama.
+- [`migrations/001_auth_role_test_plan.md`](migrations/001_auth_role_test_plan.md) adalah rencana pengujian lama yang terkait draft `001`, bukan prosedur setup saat ini.
+- [`test_migration_db_kasir.py`](test_migration_db_kasir.py) memiliki tes integrasi opt-in yang mensyaratkan database disposable bernama tepat `db_kasir_migration_test`. Tes tersebut bukan cara untuk memeriksa atau memigrasikan database utama.
 
-```bash
-python analisis_penjualan.py
-```
+Untuk lingkungan baru, siapkan skema melalui proses DBA yang ditinjau dan sesuai database target sebelum membuat akun atau menjalankan aplikasi. Tinjau backup, hak akses, metadata, serta prosedur pemulihan secara terpisah. Jangan menyalin akun atau sesi dari database uji.
 
-### 3. Machine Learning
+## Menjalankan aplikasi
 
-Persiapan dataset:
+Jalankan backend dari root repository pada terminal pertama:
 
 ```bash
-python -m machine_learning.persiapan_data
-```
-
-Prediksi penjualan:
-
-```bash
-python -m machine_learning.prediksi_penjualan
-```
-
-Prediksi produk:
-
-```bash
-python -m machine_learning.prediksi_produk
-```
-
-Rekomendasi produk:
-
-```bash
-python -m machine_learning.rekomendasi_produk
-```
-
-## Menjalankan REST API
-
-Jalankan server FastAPI:
-
-```bash
+source .venv/bin/activate
 python -m uvicorn api:app --reload
 ```
 
-API berjalan pada alamat:
+Backend tersedia di `http://127.0.0.1:8000`; dokumentasi interaktif FastAPI tersedia di `http://127.0.0.1:8000/docs`.
 
-```text
-http://127.0.0.1:8000
-```
-
-Dokumentasi interaktif API:
-
-```text
-http://127.0.0.1:8000/docs
-```
-
-### Menjalankan Frontend Website
-
-Pastikan backend FastAPI sudah aktif, lalu jalankan server frontend dari direktori utama proyek:
+Jalankan server frontend pada terminal kedua, juga dari root repository:
 
 ```bash
+source .venv/bin/activate
 python -m http.server 5500 --directory frontend
 ```
 
-Buka website melalui:
+Buka `http://127.0.0.1:5500/`. Backend mengizinkan origin frontend pengembangan ini; gunakan host dan port yang sama seperti di atas. Grafik menggunakan Chart.js dari CDN sehingga memerlukan akses browser ke jsDelivr.
 
-```text
-http://127.0.0.1:5500
-```
+## Menyiapkan Ollama
 
-Frontend mengambil produk, mengirim transaksi, dan mengirim pertanyaan AI ke backend di `http://127.0.0.1:8000`. Karena itu, backend harus tetap berjalan saat website digunakan. Jalankan backend dan server frontend di terminal terpisah.
-
-Grafik memakai Chart.js 4.4.7 dari jsDelivr CDN. Browser harus dapat mengakses
-CDN tersebut; bila tidak, panel tetap menampilkan metrik dan status, tetapi
-grafik tidak dirender.
-
-### Daftar Endpoint API
-
-| Method | Endpoint | Keterangan |
-|---|---|---|
-| GET | `/` | Informasi API |
-| POST | `/auth/login` | Membuat sesi admin atau kasir |
-| GET | `/auth/me` | Menampilkan identitas dari sesi aktif |
-| POST | `/auth/logout` | Mencabut sesi aktif |
-| GET | `/produk` | Menampilkan produk aktif kepada staff yang login |
-| GET | `/produk/{produk_id}` | Menampilkan produk kepada staff yang login |
-| GET | `/admin/status` | Status koneksi, tabel/kolom wajib, jumlah produk/transaksi, dan waktu transaksi terbaru (admin-only) |
-| GET | `/admin/produk` | Daftar semua produk, termasuk nonaktif |
-| PATCH | `/admin/produk/{produk_id}/status?aktif=true|false` | Mengaktifkan/menonaktifkan produk |
-| GET | `/admin/dashboard` | KPI dan tren aktual khusus admin |
-| GET | `/admin/analisis?from_date=YYYY-MM-DD&to_date=YYYY-MM-DD` | Analisis aktual terfilter khusus admin |
-| GET/POST | `/admin/pengguna` | Daftar akun dan membuat akun admin |
-| PATCH | `/admin/pengguna/{user_id}/email` | Mengubah email |
-| PATCH | `/admin/pengguna/{user_id}/status` | Mengaktifkan/menonaktifkan dan mencabut sesi |
-| POST | `/admin/pengguna/{user_id}/reset-password` | Reset password Argon2id dan cabut sesi |
-| GET | `/admin/kasir?q=...&is_active=true|false` | Pencarian/filter dan daftar akun kasir tanpa data rahasia |
-| POST | `/admin/kasir` | Membuat akun kasir; role `cashier` ditetapkan server-side |
-| PATCH | `/admin/kasir/{user_id}` | Mengubah nama dan email akun kasir |
-| PATCH | `/admin/kasir/{user_id}/status` | Soft-deactivate/activate dan mencabut sesi saat dinonaktifkan |
-| POST | `/admin/kasir/{user_id}/reset-password` | Reset Argon2id dan mencabut sesi |
-| GET | `/admin/prediksi` | Prediksi moving average khusus admin |
-| POST | `/admin/rekomendasi` | Rekomendasi Apriori khusus admin dengan CSRF |
-| POST | `/produk` | Menambahkan produk |
-| PUT | `/produk/{produk_id}` | Memperbarui produk |
-| DELETE | `/produk/{produk_id}` | Menghapus atau menonaktifkan produk |
-| POST | `/produk/{produk_id}/stok` | Menambah atau mengurangi stok |
-| POST | `/transaksi` | Membuat transaksi oleh kasir dengan CSRF |
-| GET | `/transaksi?from_date=...&to_date=...&q=...` | Riwayat dan pencarian khusus admin |
-| GET | `/transaksi/milik-saya?from_date=...&to_date=...` | Riwayat kasir yang login |
-| GET | `/transaksi/milik-saya/{transaksi_id}` | Detail transaksi milik kasir |
-| GET | `/transaksi/{transaksi_id}` | Detail transaksi khusus admin |
-| POST | `/assistant` | AI Assistant dengan konteks sesuai role |
-
-Dashboard memuat data aktual dari database dan memiliki empty state jika belum
-ada transaksi/produk. Grafik omzet dan transaksi harian, produk terlaris, serta
-kontribusi pendapatan dirender oleh Chart.js. Prediksi moving average tidak
-ditampilkan bila riwayat per produk kurang dari tiga hari; MAE dan baseline
-memerlukan setidaknya satu observasi walk-forward. Apriori meminta setidaknya
-tiga transaksi. AI admin dan kasir mendapat konteks sesuai otorisasi masing-
-masing; kegagalan Ollama dilaporkan ke pengguna.
-
-### Validasi API
-
-API menerapkan validasi untuk menjaga konsistensi data, antara lain:
-
-- Nama produk tidak boleh kosong.
-- Harga produk harus lebih dari nol.
-- Stok tidak boleh negatif.
-- Jumlah produk dalam transaksi harus lebih dari nol.
-- Pembayaran harus mencukupi total transaksi.
-- Transaksi harus menggunakan produk yang valid dan memiliki stok mencukupi.
-
-Penghapusan produk juga mempertimbangkan riwayat transaksi. Produk yang sudah memiliki riwayat transaksi akan dinonaktifkan, bukan dihapus secara permanen.
-
-### Menjalankan test aman
-
-Test berikut memakai dependency override, mock, atau koneksi tiruan. Jalankan
-dari PowerShell agar `python-dotenv` tidak membaca `.env`; test database nyata,
-migrasi, dan provisioning tidak termasuk dalam perintah ini:
-
-```powershell
-$env:PYTHON_DOTENV_DISABLED = "1"
-python -m unittest test_admin_features test_user_management test_machine_learning_pos test_auth test_password_hashing test_database_config test_validasi_transaksi test_validasi_database test_utils test_api test_provision_admin test_provision_cashier
-python -m compileall -q .
-git diff --check
-```
-
-Test yang memerlukan MySQL tidak dijalankan dalam validasi aman ini. Jangan
-menjalankan provisioning atau migrasi sebagai bagian dari test.
-
-Operasi admin memerlukan sesi admin; checkout hanya untuk sesi kasir. Checkout,
-mutasi produk, manajemen akun, rekomendasi admin, AI assistant, dan logout
-memerlukan token CSRF.
-Riwayat kasir difilter menggunakan pemilik transaksi dari sesi backend.
-Cookie sesi menggunakan `HttpOnly`, `Secure`, dan `SameSite=Strict`.
-Assistant kasir hanya menerima konteks katalog aktif dan, saat ditanya tentang
-transaksi, riwayat yang dimiliki oleh sesi kasir tersebut. Assistant admin
-memakai konteks analisis, prediksi, atau aturan Apriori aktual sesuai pertanyaan.
-
-Repository autentikasi dan manajemen akun memetakan tabel `app_users` dan
-`app_sessions`; API manajemen pengguna hanya dapat diakses admin.
-`password_hashing.py` menyediakan pembuatan dan verifikasi hash dengan Argon2id
-dari profil RFC 9106 LOW_MEMORY pada `argon2-cffi` (3 iterasi, 65536 KiB,
-paralelisme 4, salt 16 byte, hash 32 byte). Login memakai verifier ini dan
-hanya menerima hash Argon2id dengan profil tersebut. Hash lama, rusak, atau
-dengan format/parameter lain ditolak; tidak ada fallback atau migrasi otomatis.
-Akun admin perlu diprovisikan atau di-reset menggunakan hash Argon2id ini agar
-dapat login. Endpoint terlindungi menolak tanpa sesi. Tes menginjeksikan
-repository tiruan hanya melalui dependency override di test.
-
-### Provisioning admin dan kasir
-
-Password dimasukkan dua kali melalui prompt `getpass`; password tidak diterima
-sebagai argumen. Target database dikunci ke `db_kasir` dan diverifikasi sebelum
-transaksi. Jangan jalankan provisioning sebelum skema auth tersedia dan telah
-diverifikasi manual. Buat akun baru dengan:
-
-```text
-python provision_admin.py create --email admin@example.test
-```
-
-Provision akun kasir dengan:
-
-```text
-python provision_cashier.py create --email cashier@example.test
-```
-
-Password admin/kasir diminta dua kali secara interaktif; password tidak diterima
-sebagai argumen. Provisioning memverifikasi database aktif dan hanya menerima
-`db_kasir`; email yang telah digunakan ditolak.
-
-Reset hanya berjalan dengan flag eksplisit dan konfirmasi email interaktif:
-
-```text
-python provision_admin.py reset --email admin@example.test --confirm-reset
-```
-
-Periksa akun koneksi, database aktif, dan grants tanpa memilih database atau
-mengubah data dengan:
-
-```text
-python provision_admin.py diagnose
-```
-
-Diagnostik hanya menjalankan `SELECT USER(), CURRENT_USER(), DATABASE()` dan
-`SHOW GRANTS`. Klausa autentikasi yang mungkin ikut muncul pada keluaran grant
-disamarkan.
-
-Provisioning menolak email yang sudah ada. Reset hanya memperbarui akun ber-role
-admin dan mencabut sesi yang belum dicabut; role dan status akun tidak diubah.
-Jangan jalankan perintah ini sebelum memastikan konfigurasi database uji yang
-dipakai.
-
-### Persiapan skema dan uji login
-
-Rancangan `migrations/003_auth_schema_db_kasir.sql` telah dibuat tetapi belum
-dijalankan. Semua perintah mutasi di dalamnya dikomentari; mengeksekusi seluruh
-file hanya menjalankan preflight read-only dan session-variable assignments.
-Operator harus menyalin dan menjalankan blok DDL secara manual, satu tahap
-setelah hasil tahap sebelumnya ditinjau. File lama `002_admin_cashier_final.sql`
-khusus `db_kasir_auth_test` dan tidak kompatibel untuk target utama.
-
-Urutan pelaksanaan setelah persetujuan operator:
-
-1. Hentikan backend, worker, dan seluruh proses yang menulis ke `db_kasir`.
-2. Buat backup penuh dengan akun database yang berizin baca, simpan di lokasi
-   terenkripsi/terbatas di luar repository, lalu verifikasi hash dan uji restore
-   ke sandbox sebelum migrasi. Contoh PowerShell (tidak dijalankan oleh aplikasi):
-
-   ```powershell
-   mysqldump --host=<host> --port=3306 --user=<user> --password `
-     --single-transaction --routines --triggers --events --databases db_kasir `
-     --result-file="C:\secure-backups\db_kasir_before_auth.sql"
-   ```
-
-   Opsi `--password` meminta password secara interaktif; jangan menaruh password
-   di argumen atau menyimpan dump di repository.
-3. Jalankan hanya Stage 0 read-only pada satu koneksi ke `db_kasir`. Cocokkan
-   nama database, engine, kolom, trigger, indeks, FK, dan jumlah baseline.
-   Hentikan jika tabel auth atau `transaksi.user_id` sudah ada, atau bila
-   struktur aktual berbeda/ambigu.
-4. Jalankan DDL pembuatan tabel auth kosong secara manual; tidak ada akun atau
-   sesi yang disalin dari `db_kasir_auth_test`.
-5. Verifikasi tipe, nullability, unique/index, engine, dan FK `app_sessions`
-   sebelum menambahkan relasi transaksi.
-6. Tambahkan `transaksi.user_id INT NULL DEFAULT NULL` beserta indeks. Pastikan
-   semua transaksi lama tetap memiliki `user_id` NULL.
-7. Periksa orphan references; tambahkan FK transaksi hanya jika hitungan orphan
-   nol dan definisi indeks/kolom cocok.
-8. Jalankan postflight di koneksi yang sama. Jumlah produk, stok total,
-   transaksi, dan detail harus sama; tidak ada akun/sesi yang tersalin.
-9. Jika seluruh hasil cocok, provision admin baru secara interaktif dengan
-   `python provision_admin.py create --email <email>`. Jangan memakai hash atau
-   menyalin akun admin dari database uji. Setelah itu buat akun kasir melalui UI
-   admin atau provisioning kasir interaktif.
-10. Nyalakan aplikasi hanya setelah postflight dan login admin terverifikasi.
-
-DDL MySQL dapat melakukan implicit commit; `ROLLBACK` tidak membatalkan DDL
-yang sudah berhasil. Jika tahap gagal, hentikan writer, jangan jalankan ulang
-secara membabi buta, dan gunakan forward repair yang ditinjau DBA atau prosedur
-restore backup yang telah disetujui. Jangan menjalankan `DROP`/`TRUNCATE` untuk
-pemulihan otomatis.
-
-Tes statis untuk file migrasi:
-
-```powershell
-python -m unittest -v test_migration_db_kasir
-```
-
-Tes integrasi dalam file yang sama hanya berjalan dengan opt-in eksplisit pada
-database disposable bernama tepat `db_kasir_migration_test`. DBA harus
-menyiapkannya terpisah dengan tabel bisnis InnoDB dan fixture sintetis; tes
-menolak target lain, tidak membaca `.env`, dan tidak membersihkan tabel setelah
-DDL. Buat ulang sandbox kosong secara manual sebelum pengulangan. Setelah
-persiapan sandbox dan persetujuan khusus:
-
-```powershell
-$env:KASIR_MIGRATION_TESTS = '1'
-$env:DB_NAME = 'db_kasir_migration_test'
-python -m unittest -v test_migration_db_kasir
-```
-
-Tes integrasi belum dijalankan karena SQL mutasi dilarang pada tahap ini.
-
-Setelah skema disetujui, diterapkan manual, dan diverifikasi, jalankan API dan frontend di
-dua terminal:
-
-```text
-python -m uvicorn api:app --reload
-python -m http.server 5500 --directory frontend
-```
-
-Buka `http://127.0.0.1:5500`, pilih **Login Admin** dan uji dashboard admin,
-kemudian logout dan pilih **Login Kasir** untuk menguji POS serta riwayat
-kasirnya. Pastikan kasir ditolak pada endpoint admin dan AI kasir hanya mendapat
-konteks katalog; login admin harus melihat konteks analitik. Migration tidak
-mengubah hash admin. Login admin lama hanya tetap bekerja jika hash akun itu
-sudah sesuai profil Argon2id yang diterima; hash tak dikenal tetap fail-closed.
-
-## AI Assistant dengan Ollama
-
-AI Assistant menggunakan Ollama untuk menjalankan model Qwen 2.5 3B secara lokal.
-
-Pastikan Ollama sudah terpasang dan model tersedia:
+Unduh model yang digunakan aplikasi:
 
 ```bash
 ollama pull qwen2.5:3b
 ```
 
-#### Windows
+Pastikan service Ollama berjalan dan `OLLAMA_URL` mengarah ke API chat yang dapat dijangkau backend. Cara menjalankan service bergantung pada sistem operasi dan instalasi; jalankan `ollama serve` hanya jika service belum berjalan dan instalasi Anda memang memerlukannya. Nama model default aplikasi adalah `qwen2.5:3b`, dan dapat dikonfigurasi melalui `OLLAMA_MODEL`.
 
-Jalankan aplikasi atau service Ollama di Windows, lalu dari PowerShell jalankan:
+Sebagian pertanyaan analitik yang didukung dapat dijawab backend tanpa model generatif. Pertanyaan lain memerlukan Ollama; jika layanan tidak tersedia, aplikasi melaporkan kegagalan dan tidak menjamin jawaban generatif.
+
+## Akun Admin dan kasir
+
+Akun Admin pada database proyek yang berjalan telah dibuat. Jangan menjalankan provisioning ulang untuk email yang sudah terdaftar. Pada instalasi baru, setelah skema autentikasi tersedia dan database target diverifikasi, Admin pertama dapat dibuat secara interaktif:
 
 ```bash
-ollama run qwen2.5:3b
+python provision_admin.py create --email admin@example.test
 ```
 
-Pastikan Ollama tetap aktif dan `OLLAMA_URL` pada `.env` mengarah ke endpoint Ollama yang dapat diakses backend.
+Skrip meminta password dua kali melalui prompt tersembunyi, menyimpan hash Argon2id, dan hanya menerima target `db_kasir`. `admin@example.test` adalah contoh; ganti dengan alamat yang sesuai.
 
-#### WSL
+Kasir dapat dibuat dari Manajemen Pengguna setelah Admin masuk atau menggunakan CLI:
 
-Jika backend dan Ollama sama-sama berjalan di WSL, gunakan alamat localhost Ollama pada WSL, misalnya:
-
-```env
-OLLAMA_URL=http://localhost:11434/api/chat
+```bash
+python provision_cashier.py create --email cashier@example.test
 ```
 
-Jika backend berjalan di WSL sedangkan Ollama berjalan di Windows, `localhost` hanya dapat digunakan bila konfigurasi jaringan WSL meneruskan koneksi tersebut. Jika tidak, gunakan alamat host Windows yang benar-benar dapat dijangkau dari WSL. Alamatnya bergantung pada konfigurasi jaringan mesin; periksa gateway atau konfigurasi jaringan WSL, jangan menyalin IP dari contoh yang tidak sesuai. Pastikan Ollama menerima koneksi dari WSL dan firewall Windows mengizinkannya, tanpa membuka akses lebih luas dari yang diperlukan.
+Password juga diminta secara interaktif. Jangan memasukkan password sebagai argumen, menaruhnya di README, atau membagikan output provisioning. Perintah reset Admin memiliki konfirmasi eksplisit dan mencabut sesi akun; gunakan hanya pada kebutuhan yang disetujui.
 
-Jalankan Ollama terpisah dari server FastAPI. Pastikan server Ollama dapat diakses backend sebelum menggunakan endpoint `/assistant`.
-Model memakai `OLLAMA_MODEL` (default `qwen2.5:3b`), sehingga model proyek
-yang sudah digunakan tetap sama kecuali operator mengonfigurasikannya secara
-eksplisit. Request AI dibatasi 60 detik di backend dan 65 detik di browser;
-timeout mengembalikan pesan yang jelas dan pertanyaan tetap tersedia untuk
-dikirim ulang. Pertanyaan operasional yang sudah didukung oleh jawaban
-deterministik tetap dapat dijawab tanpa Ollama; pertanyaan lain tidak diberi
-jawaban buatan saat layanan AI gagal.
+## Endpoint API
 
-Untuk mengajukan pertanyaan, gunakan endpoint:
+Endpoint berikut terdaftar di `api.py`. Route yang dibatasi role tetap memerlukan sesi yang sesuai; operasi perubahan juga memerlukan token CSRF.
 
-```text
-POST /assistant
-```
-
-Contoh request:
-
-```json
-{
-  "pertanyaan": "Produk apa yang paling banyak terjual sepanjang waktu?"
-}
-```
-
-Contoh bentuk response:
-
-```json
-{
-  "pertanyaan": "Produk apa yang paling banyak terjual sepanjang waktu?",
-  "jawaban": "Produk Pensil dengan total terjual 30 unit sepanjang waktu."
-}
-```
-
-AI Assistant menggunakan informasi penjualan yang diperoleh dari database sebagai konteks untuk membantu menjawab pertanyaan.
-
-Catatan: Konfigurasi alamat server Ollama perlu disesuaikan dengan lingkungan tempat aplikasi dijalankan, khususnya jika API berjalan di WSL sedangkan Ollama berjalan di Windows.
+| Method | Endpoint | Akses / fungsi |
+|---|---|---|
+| `GET` | `/` | Informasi API |
+| `POST` | `/auth/login` | Login Admin atau kasir |
+| `GET` | `/auth/me` | Identitas sesi aktif |
+| `POST` | `/auth/logout` | Logout dan pencabutan sesi; sesi + CSRF |
+| `GET` | `/produk` | Katalog; sesi aktif |
+| `GET` | `/produk/{produk_id}` | Detail produk; sesi aktif |
+| `POST` | `/produk` | Tambah produk; Admin + CSRF |
+| `PUT` | `/produk/{produk_id}` | Edit produk; Admin + CSRF |
+| `POST` | `/produk/{produk_id}/stok` | Penyesuaian stok; Admin + CSRF |
+| `DELETE` | `/produk/{produk_id}` | Hapus atau nonaktifkan produk sesuai riwayat; Admin + CSRF |
+| `GET` | `/admin/status` | Status database dan ketersediaan fitur; Admin |
+| `GET` | `/admin/produk` | Daftar produk termasuk nonaktif; Admin |
+| `PATCH` | `/admin/produk/{produk_id}/status?aktif=true\|false` | Ubah status produk; Admin + CSRF |
+| `GET` | `/admin/dashboard` | Alias ringkasan dan analisis Admin |
+| `GET` | `/admin/analisis?from_date=YYYY-MM-DD&to_date=YYYY-MM-DD` | Analisis berdasarkan rentang tanggal; Admin |
+| `GET` | `/admin/prediksi` | Prediksi moving average; Admin |
+| `POST` | `/admin/rekomendasi` | Rekomendasi Apriori; Admin + CSRF |
+| `GET` | `/admin/pengguna?q=...` | Daftar/cari akun; Admin |
+| `POST` | `/admin/pengguna` | Buat akun Admin; Admin + CSRF |
+| `PATCH` | `/admin/pengguna/{user_id}/email` | Ubah email akun; Admin + CSRF |
+| `PATCH` | `/admin/pengguna/{user_id}/status` | Ubah status akun; Admin + CSRF |
+| `POST` | `/admin/pengguna/{user_id}/reset-password` | Reset password; Admin + CSRF |
+| `GET` | `/admin/kasir?q=...&is_active=true\|false` | Daftar/cari/filter kasir; Admin |
+| `POST` | `/admin/kasir` | Buat akun kasir; Admin + CSRF |
+| `PATCH` | `/admin/kasir/{user_id}` | Ubah nama/email kasir; Admin + CSRF |
+| `PATCH` | `/admin/kasir/{user_id}/status` | Ubah status kasir; Admin + CSRF |
+| `POST` | `/admin/kasir/{user_id}/reset-password` | Reset password kasir; Admin + CSRF |
+| `POST` | `/transaksi` | Checkout; kasir + CSRF |
+| `GET` | `/transaksi?from_date=...&to_date=...&q=...` | Riwayat semua transaksi; Admin |
+| `GET` | `/transaksi/{transaksi_id}` | Detail transaksi; Admin |
+| `GET` | `/transaksi/milik-saya?from_date=...&to_date=...` | Riwayat milik kasir aktif |
+| `GET` | `/transaksi/milik-saya/{transaksi_id}` | Detail transaksi milik kasir aktif |
+| `POST` | `/assistant` | Assistant dengan konteks sesuai role; sesi + CSRF |
 
 ## Pengujian
 
-### 1. Menjalankan Pengujian Otomatis
-
-Tes mock autentikasi, provisioning, otorisasi, transaksi, dan AI:
+Jalankan dari root repository:
 
 ```bash
-python -m unittest -v test_auth test_provision_admin test_provision_cashier test_password_hashing test_database_config test_api.TestAdminEndpointsFailClosed test_api.TestAdminProdukDenganOtorisasi test_api.TestTransaksiDatabaseAdmin test_api.TestAssistantAPI test_validasi_transaksi
+python -m compileall -q .
+python -m unittest discover -v
+git diff --check
 ```
 
-Tes auth, provisioning, otorisasi, transaksi, dan AI yang memakai mock dapat
-dijalankan tanpa koneksi database. Untuk validasi aman, jalankan suite dengan
-`dotenv.load_dotenv` dinonaktifkan dan `mysql.connector.connect` diblokir;
-sertakan hanya kelas API berbasis mock, bukan `TestProdukAPI` yang membutuhkan
-database. Tes integrasi menggunakan `get_test_connection()` dan hanya boleh
-ditujukan ke `db_kasir_auth_test` sebagai database uji terpisah; jangan gunakan
-tes integrasi tersebut untuk memverifikasi `db_kasir`. Jangan menjalankan tes
-yang membuka MySQL dalam validasi aman ini. Jangan membuat database, menjalankan
-migrasi, atau provisioning dari aplikasi secara otomatis.
+Hasil terakhir yang tercatat di lingkungan pengembangan proyek: **216 tes ditemukan, 198 lulus, dan 18 dilewati**. Ini bukan bukti seluruh integrasi pada database produksi telah diuji otomatis.
 
-### Migrasi role dan atribusi transaksi
+Tes yang dilewati mencakup tes CRUD lama yang membutuhkan MySQL dan tes integrasi migrasi yang memerlukan database disposable terisolasi. Tes migrasi integrasi tidak dijalankan secara default; jangan mengaktifkannya dengan `db_kasir` atau database aplikasi. Tes unit/API berbasis mock tidak setara dengan uji endpoint terhadap deployment atau data produksi.
 
-`migrations/002_admin_cashier_final.sql` menetapkan role akhir `admin` dan
-`cashier`, serta menambahkan `transaksi.user_id INT NULL` dengan foreign key ke
-`app_users.id` bila kolom itu belum tersedia. Migrasi tidak menghapus transaksi
-atau detailnya dan tidak memperbarui baris admin. Akun `customer` yang ada
-menjadi kasir nonaktif; sesi customer aktif dicabut. Jalankan manual dan hanya
-setelah backup, preflight, maintenance window, serta review struktur target.
-Ikuti stage dan cabang berdasarkan hasil preflight; jangan mengeksekusi seluruh
-file sekaligus. Hak yang diperlukan adalah `SELECT`, `UPDATE`, dan `ALTER` pada
-tabel terkait serta `REFERENCES` pada `app_users` bila server memerlukannya.
-Tidak ada pemberian privilege pada file migrasi.
+## Keamanan dan perlindungan data
 
-Migrasi hanya mempertahankan hash admin apa adanya. Login admin setelah migrasi
-berhasil jika hash yang tersimpan sudah cocok dengan verifier Argon2id aplikasi.
-Hash lama yang formatnya tidak dikenal tetap ditolak; reset password admin
-eksplisit mungkin diperlukan dan akan mencabut sesi admin.
+- Backend memverifikasi sesi dan role (`admin` atau `cashier`); operasi sensitif juga memverifikasi CSRF.
+- Password menggunakan Argon2id. Token sesi disimpan sebagai hash di database; cookie sesi disetel `HttpOnly`, `Secure`, `SameSite=Strict`, dengan masa berlaku delapan jam.
+- Penonaktifan akun atau reset password mencabut sesi terkait. Riwayat kasir dibatasi ke transaksi milik sesi tersebut.
+- `transaksi.user_id` nullable agar data transaksi lama tetap kompatibel; skema tidak menghapus riwayat transaksi.
+- Database aplikasi dikunci ke `db_kasir`. Gunakan hak akses MySQL minimum yang diperlukan dan jangan arahkan aplikasi ke database lain dengan mengganti `DB_NAME`.
+- Jangan commit `.env`, kredensial, token, hash password, cookie, dump database, atau data pribadi. Gunakan placeholder pada dokumentasi dan log.
+- CORS saat ini dibatasi untuk origin pengembangan `http://127.0.0.1:5500`. Pengujian lokal bukan bukti kesiapan deployment publik.
 
-Jangan jalankan discovery penuh atau tes integrasi produk tanpa meninjau
-konfigurasi tes terlebih dahulu; `TestProdukAPI` memerlukan database uji:
+## Batasan dan catatan pengembangan
 
-```bash
-python -m unittest -v test_api.TestProdukAPI
-```
+- Hasil prediksi merupakan estimasi moving average, bukan jaminan permintaan atau penjualan.
+- Kualitas rekomendasi bergantung pada jumlah dan pola transaksi aktual serta ambang Apriori yang diterapkan.
+- Jawaban generatif AI bergantung pada model Ollama dan konektivitas dari backend; keberadaan endpoint tidak berarti layanan Ollama selalu tersedia.
+- Chart.js dimuat dari CDN; grafik dapat tidak tersedia ketika browser tidak dapat mengakses jsDelivr.
+- File `requirements.txt` belum mengunci seluruh versi dependency dan repository tidak menyertakan lockfile.
+- Pengujian lokal yang tercatat tidak membuktikan keamanan, ketersediaan, atau performa deployment produksi. Sebelum deployment, tinjau HTTPS, CORS, secrets, backup, hak akses database, logging, pemantauan, dan konfigurasi Ollama sesuai lingkungan.
 
-### 2. Pengujian Validasi Database dan Transaksi
+## Kontribusi dan lisensi
 
-Skrip pengujian manual:
-
-```bash
-python test_validasi_database.py
-```
-
-```bash
-python test_validasi_transaksi.py
-```
-
-### 3. Pemeriksaan Database
-
-Untuk memeriksa isi database, jalankan:
-
-```bash
-python cek_database.py
-```
-
-```bash
-python cek_riwayat.py
-```
-
-```bash
-python cek_stok.py
-```
-
-## Catatan Pengembangan
-
-Proyek ini dikembangkan sebagai proyek portofolio untuk mempelajari dan menerapkan konsep:
-
-- Pemrograman Python.
-- Pengelolaan database MySQL dan SQL.
-- REST API menggunakan FastAPI.
-- Validasi dan pengujian aplikasi.
-- Analisis data penjualan.
-- Machine Learning untuk prediksi.
-- Association Rule Mining menggunakan Apriori.
-- Integrasi Large Language Model (LLM) menggunakan Ollama.
-
-Model prediksi masih merupakan prototipe dan perlu dikembangkan serta dievaluasi menggunakan data yang lebih banyak agar hasil prediksinya semakin baik.
-
----
-
-Repository: https://github.com/mugi-raharjo/proyek-kasir-ai
+Perbaikan dapat diajukan melalui issue atau pull request dengan deskripsi perubahan dan hasil tes yang relevan. Repository saat ini tidak melacak file `LICENSE`; hak penggunaan ulang belum dinyatakan melalui lisensi proyek.
