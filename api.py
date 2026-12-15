@@ -103,8 +103,21 @@ class TransaksiInput(BaseModel):
     items: list[DetailTransaksiInput] = Field(min_length=1)
     uang_dibayar: int = Field(ge=0)
 
+class RiwayatPesanAI(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=4000)
+
+    @field_validator("content")
+    @classmethod
+    def validasi_konten(cls, nilai):
+        if not nilai.strip():
+            raise ValueError("Pesan riwayat tidak boleh kosong.")
+        return nilai.strip()
+
+
 class PertanyaanAI(BaseModel):
     pertanyaan: str = Field(min_length=1, max_length=1000)
+    riwayat: list[RiwayatPesanAI] = Field(default_factory=list, max_length=10)
 
     @field_validator("pertanyaan")
     @classmethod
@@ -1258,6 +1271,18 @@ def tanya_ai(
             "hitung",
         )
     )
+    meminta_rata_rata_transaksi = _ada_frasa(
+        pertanyaan_lower,
+        (
+            "rata-rata transaksi",
+            "rata rata transaksi",
+            "rata-rata nilai transaksi",
+            "rata rata nilai transaksi",
+            "nilai rata-rata transaksi",
+            "nilai rata rata transaksi",
+            "rata2 transaksi",
+        )
+    )
     periode_7_hari = _ada_frasa(
         pertanyaan_lower,
         (
@@ -1278,6 +1303,11 @@ def tanya_ai(
     meminta_jumlah_transaksi = (
         _ada_frasa(pertanyaan_lower, ("transaksi",))
         and meminta_angka
+        and not meminta_rata_rata_transaksi
+    )
+    meminta_jumlah_transaksi = meminta_jumlah_transaksi or _ada_frasa(
+        pertanyaan_lower,
+        ("jumlah transaksi", "total transaksi", "berapa transaksi")
     )
     if menyebut_omzet:
         meminta_jumlah_transaksi = _ada_frasa(
@@ -1364,6 +1394,18 @@ def tanya_ai(
                 "stok paling rendah",
                 "stok minimum",
             )
+        )
+    )
+    meminta_stok_rendah = _ada_frasa(
+        pertanyaan_lower,
+        (
+            "stok rendah",
+            "stoknya rendah",
+            "stok menipis",
+            "hampir habis",
+            "perlu ditambah stok",
+            "perlu restok",
+            "butuh restok",
         )
     )
     periode_lain = _ada_frasa(
@@ -1481,6 +1523,7 @@ def tanya_ai(
         for nama, diminta in (
             ("omzet", meminta_omzet),
             ("jumlah transaksi", meminta_jumlah_transaksi),
+            ("rata-rata transaksi", meminta_rata_rata_transaksi),
             ("stok", meminta_stok),
             ("unit terjual", meminta_unit_terjual),
         )
@@ -1491,6 +1534,9 @@ def tanya_ai(
     )
     pasangan_metrik_didukung = {
         frozenset(("omzet", "jumlah transaksi")),
+        frozenset(("jumlah transaksi", "rata-rata transaksi")),
+        frozenset(("omzet", "rata-rata transaksi")),
+        frozenset(("omzet", "jumlah transaksi", "rata-rata transaksi")),
         frozenset(("stok", "unit terjual")),
     }
     if (
@@ -1619,6 +1665,8 @@ def tanya_ai(
                 nama_metrik.append("omzet")
             if meminta_transaksi:
                 nama_metrik.append("jumlah transaksi")
+            if meminta_rata_rata_transaksi:
+                nama_metrik.append("rata-rata transaksi")
             if meminta_unit_terjual:
                 nama_metrik.append("unit terjual")
             elif menyebut_penjualan:
@@ -1684,7 +1732,42 @@ def tanya_ai(
             "jawaban": jawaban_tidak_didukung,
         }
 
-    if not meminta_penjelasan:
+    if not meminta_penjelasan or meminta_rata_rata_transaksi:
+        if meminta_stok_rendah:
+            produk_aktif = get_products() or []
+            if not produk_aktif:
+                jawaban = "Tidak ada produk aktif yang terdaftar."
+            else:
+                produk_stok_rendah = sorted(
+                    (
+                        produk for produk in produk_aktif
+                        if int(produk.get("stok") or 0) <= 5
+                    ),
+                    key=lambda produk: (
+                        int(produk.get("stok") or 0),
+                        produk["nama"].casefold(),
+                    ),
+                )
+                if produk_stok_rendah:
+                    daftar_produk = "\n".join(
+                        f"- {produk['nama']}: {int(produk.get('stok') or 0)} unit"
+                        for produk in produk_stok_rendah
+                    )
+                    jawaban = (
+                        "Produk aktif dengan stok rendah (5 unit atau "
+                        f"kurang):\n{daftar_produk}"
+                    )
+                else:
+                    jawaban = (
+                        "Tidak ada produk aktif dengan stok rendah "
+                        "(5 unit atau kurang)."
+                    )
+
+            return {
+                "pertanyaan": data.pertanyaan,
+                "jawaban": jawaban,
+            }
+
         if meminta_stok and meminta_produk_terlaris:
             if periode_7_hari or periode_lain or indikator_filter:
                 return {
@@ -1975,12 +2058,18 @@ def tanya_ai(
                 "jawaban": jawaban,
             }
 
-        if meminta_omzet or meminta_jumlah_transaksi:
+        if (
+            meminta_omzet
+            or meminta_jumlah_transaksi
+            or meminta_rata_rata_transaksi
+        ):
             metrik = []
             if meminta_omzet:
                 metrik.append("omzet")
             if meminta_jumlah_transaksi:
                 metrik.append("jumlah transaksi")
+            if meminta_rata_rata_transaksi:
+                metrik.append("rata-rata transaksi")
             nama_metrik = " dan ".join(metrik)
 
             if indikator_filter:
@@ -2012,6 +2101,7 @@ def tanya_ai(
 
             jumlah_raw = ringkasan_metrik.get("jumlah_transaksi")
             omzet_raw = ringkasan_metrik.get("total_omzet")
+            rata_rata_raw = ringkasan_metrik.get("rata_rata_transaksi")
             jumlah_tersedia = jumlah_raw is not None
             omzet_tersedia = omzet_raw is not None
 
@@ -2055,6 +2145,34 @@ def tanya_ai(
                     jawaban.append(
                         f"Data jumlah transaksi {cakupan_metrik} "
                         "tidak tersedia."
+                    )
+
+            if meminta_rata_rata_transaksi:
+                if jumlah_transaksi is None:
+                    jawaban.append(
+                        "Data jumlah transaksi tidak tersedia, sehingga "
+                        f"rata-rata {cakupan_metrik} belum dapat dihitung."
+                    )
+                elif jumlah_transaksi == 0:
+                    jawaban.append(
+                        "Rata-rata nilai transaksi tidak dapat dihitung "
+                        f"{cakupan_metrik} karena belum ada transaksi."
+                    )
+                elif rata_rata_raw is not None:
+                    rata_rata_format = (
+                        f"{float(rata_rata_raw):,.2f}"
+                        .replace(",", "_")
+                        .replace(".", ",")
+                        .replace("_", ".")
+                    )
+                    jawaban.append(
+                        "Rata-rata nilai transaksi "
+                        f"{cakupan_metrik} adalah Rp{rata_rata_format}."
+                    )
+                else:
+                    jawaban.append(
+                        "Data rata-rata nilai transaksi "
+                        f"{cakupan_metrik} tidak tersedia."
                     )
 
             return {
@@ -2217,9 +2335,15 @@ def tanya_ai(
         )
     )[:3]
 
-    total_stok_produk = sum(
-        int(produk["stok"])
-        for produk in stok_produk
+    produk_stok_rendah = sorted(
+        (
+            produk for produk in stok_produk
+            if int(produk.get("stok") or 0) <= 5
+        ),
+        key=lambda produk: (
+            int(produk.get("stok") or 0),
+            produk["nama"].casefold(),
+        ),
     )
 
     stok_maksimum = max(
@@ -2274,6 +2398,18 @@ def tanya_ai(
 
     konteks = {
         "ringkasan_penjualan_sepanjang_waktu": ringkasan,
+        "waktu_acuan_database": (
+            rentang_7_hari[1] if rentang_7_hari else None
+        ),
+        "rentang_data_7_hari": {
+            "mulai_inklusif": (
+                rentang_7_hari[0] if rentang_7_hari else None
+            ),
+            "akhir_eksklusif": (
+                rentang_7_hari[1] if rentang_7_hari else None
+            ),
+            "zona_waktu": "waktu database",
+        },
         "ringkasan_omzet_7_hari_terakhir": {
             "periode": "7 hari terakhir",
             "jumlah_transaksi": jumlah_transaksi_7_hari,
@@ -2290,6 +2426,14 @@ def tanya_ai(
         "STOK PRODUK SAAT INI (BUKAN TOTAL PENJUALAN)": (
             stok_produk_saat_ini
         ),
+        "batas_stok_rendah_unit": 5,
+        "produk_stok_rendah": [
+            {
+                "nama_produk": produk["nama"],
+                "stok_saat_ini": int(produk.get("stok") or 0),
+            }
+            for produk in produk_stok_rendah
+        ],
         "penjualan_7_hari_terakhir": penjualan_produk_7_hari,
         "status_penjualan_7_hari": status_penjualan_7_hari,
         "omzet_harian": omzet_harian,
@@ -2304,6 +2448,9 @@ def tanya_ai(
     ATURAN PENTING:
     1. Gunakan hanya informasi dari data yang diberikan.
     2. Jangan mengarang angka, nama produk, atau informasi penjualan.
+    2a. Riwayat percakapan hanya untuk memahami rujukan pertanyaan.
+        Gunakan snapshot database pada pesan terbaru sebagai sumber fakta;
+        jangan memakai angka atau klaim dari jawaban lama jika berbeda.
     3. Untuk pertanyaan produk paling laris atau paling banyak terjual,
        gunakan produk_terlaris_sepanjang_waktu, berupa daftar semua produk
        dengan unit terjual tertinggi positif. Setiap item memiliki field
@@ -2317,6 +2464,9 @@ def tanya_ai(
         Urutkan berdasarkan stok_saat_ini dari nilai terkecil ke terbesar.
         Jika diminta 3 produk, tampilkan tepat 3 produk dengan stok terendah.
         Jangan menggunakan data penjualan untuk menentukan urutan stok.
+    5a. Stok rendah selalu berarti stok saat ini <= 5 unit. Gunakan hanya
+        produk_stok_rendah dan batas_stok_rendah_unit. Jangan menyebut
+        produk dengan stok 10 atau 18 sebagai stok rendah.
     6. penjualan_7_hari_terakhir hanya berlaku untuk periode tujuh hari,
        dan bukan total penjualan sepanjang waktu.
     7. Jangan menukar jumlah produk terjual dengan pendapatan.
@@ -2337,6 +2487,8 @@ def tanya_ai(
     14. ringkasan_penjualan_sepanjang_waktu adalah agregat seluruh waktu.
         ringkasan_omzet_7_hari_terakhir hanya untuk 7 hari terakhir dan
         memuat jumlah transaksi serta total omzet pada periode tersebut.
+        rentang_data_7_hari memakai waktu_acuan_database sebagai batas
+        akhir eksklusif; awal rentang inklusif adalah tujuh hari sebelumnya.
         omzet_harian adalah ringkasan per hari, bukan agregat sepanjang
         waktu atau pengganti ringkasan 7 hari.
     15. Untuk ringkasan_omzet_7_hari_terakhir, nilai jumlah_transaksi 0
@@ -2351,6 +2503,8 @@ def tanya_ai(
         katakan bahwa tidak ada penjualan pada periode tersebut.
         Jangan membuat rekomendasi stok berdasarkan penjualan
         yang tidak tersedia.
+        Ketiadaan transaksi 7 hari terakhir saja bukan bukti bisnis menurun;
+        jangan menyimpulkan tren penurunan tanpa perbandingan historis.
     18. Jika informasi tidak tersedia, katakan bahwa data
         tidak tersedia.
     19. Jangan mengubah angka yang terdapat dalam data.
@@ -2369,10 +2523,14 @@ def tanya_ai(
 
     payload = {
         "model": OLLAMA_MODEL,
-        "messages": [
-            {"role": "system", "content": instruksi},
-            {"role": "user", "content": pesan_pengguna}
-        ],
+        "messages": (
+            [{"role": "system", "content": instruksi}]
+            + [
+                {"role": pesan.role, "content": pesan.content}
+                for pesan in data.riwayat
+            ]
+            + [{"role": "user", "content": pesan_pengguna}]
+        ),
         "stream": False
     }
 

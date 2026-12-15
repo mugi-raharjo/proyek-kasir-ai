@@ -55,7 +55,7 @@ def bersihkan_data_uji(produk_id=None, transaksi_id=None):
             koneksi.close()
 
 
-def post_assistant_with_mocks(pertanyaan, **hasil_query):
+def post_assistant_with_mocks(pertanyaan, *, riwayat=None, **hasil_query):
     hasil_default = {
         "get_ringkasan_penjualan": {
             "jumlah_transaksi": 0,
@@ -97,10 +97,10 @@ def post_assistant_with_mocks(pertanyaan, **hasil_query):
                 )
             elif isinstance(hasil_default["urlopen"], BaseException):
                 mocks["urlopen"].side_effect = hasil_default["urlopen"]
-            response = client.post(
-                "/assistant",
-                json={"pertanyaan": pertanyaan}
-            )
+            payload = {"pertanyaan": pertanyaan}
+            if riwayat is not None:
+                payload["riwayat"] = riwayat
+            response = client.post("/assistant", json=payload)
     finally:
         if override_sebelumnya is None:
             app.dependency_overrides.pop(get_authenticated_session, None)
@@ -118,7 +118,7 @@ def post_assistant_with_mocks(pertanyaan, **hasil_query):
     return response, mocks
 
 
-def post_assistant_with_context(pertanyaan, **hasil_query):
+def post_assistant_with_context(pertanyaan, *, riwayat=None, **hasil_query):
     respons_ollama = MagicMock()
     respons_ollama.read.return_value = json.dumps({
         "message": {"content": "Jawaban mock."}
@@ -128,6 +128,7 @@ def post_assistant_with_context(pertanyaan, **hasil_query):
 
     response, mocks = post_assistant_with_mocks(
         pertanyaan,
+        riwayat=riwayat,
         urlopen=context_ollama,
         **hasil_query
     )
@@ -135,7 +136,7 @@ def post_assistant_with_context(pertanyaan, **hasil_query):
         mocks["urlopen"].call_args.args[0].data.decode("utf-8")
     )
     konteks = json.loads(
-        payload["messages"][1]["content"].split(
+        payload["messages"][-1]["content"].split(
             "Berikut data penjualan dari database:\n", 1
         )[1].split("\n\nPertanyaan pengguna:", 1)[0]
     )
@@ -986,6 +987,138 @@ class TestProdukAPI(unittest.TestCase):
 
 class TestAssistantAPI(unittest.TestCase):
 
+    def test_stok_rendah_menggunakan_batas_dashboard_lima_unit(self):
+        response, mocks = post_assistant_with_mocks(
+            "Produk apa yang stoknya rendah?",
+            get_products=[
+                {"id": 1, "nama": "Buku", "stok": 5},
+                {"id": 2, "nama": "Pensil", "stok": 4},
+                {"id": 3, "nama": "Tas", "stok": 10},
+                {"id": 4, "nama": "Penggaris", "stok": 18},
+            ],
+        )
+
+        self.assertEqual(response.status_code, 200)
+        jawaban = response.json()["jawaban"]
+        self.assertIn("5 unit atau kurang", jawaban)
+        self.assertIn("Buku: 5 unit", jawaban)
+        self.assertIn("Pensil: 4 unit", jawaban)
+        self.assertNotIn("Tas", jawaban)
+        self.assertNotIn("Penggaris", jawaban)
+        mocks["get_products"].assert_called_once()
+        mocks["urlopen"].assert_not_called()
+
+    def test_stok_rendah_membedakan_katalog_produk_kosong(self):
+        response, mocks = post_assistant_with_mocks(
+            "Produk apa yang stoknya rendah?",
+            get_products=[],
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json()["jawaban"],
+            "Tidak ada produk aktif yang terdaftar.",
+        )
+        mocks["urlopen"].assert_not_called()
+
+    def test_rata_rata_transaksi_sepanjang_waktu_diambil_dari_agregat(self):
+        response, mocks = post_assistant_with_mocks(
+            "Berapa rata-rata transaksi sepanjang waktu?",
+            get_ringkasan_penjualan={
+                "jumlah_transaksi": 2,
+                "total_omzet": 30001,
+                "rata_rata_transaksi": 15000.5,
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("Rp15.000,50", response.json()["jawaban"])
+        mocks["get_ringkasan_penjualan"].assert_called_once()
+        mocks["urlopen"].assert_not_called()
+
+    def test_rata_rata_transaksi_tujuh_hari_menggunakan_agregat_periode(self):
+        response, mocks = post_assistant_with_mocks(
+            "Berapa rata-rata transaksi dalam tujuh hari terakhir?",
+            get_ringkasan_omzet_7_hari={
+                "jumlah_transaksi": 2,
+                "total_omzet": 30001,
+                "rata_rata_transaksi": 15000.5,
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("Rp15.000,50", response.json()["jawaban"])
+        mocks["get_ringkasan_omzet_7_hari"].assert_called_once()
+        mocks["urlopen"].assert_not_called()
+
+    def test_konteks_percakapan_ai_dikirim_sebelum_pertanyaan_terbaru(self):
+        riwayat = [
+            {"role": "user", "content": "Bagaimana stok Buku?"},
+            {"role": "assistant", "content": "Stok Buku saat ini 5 unit."},
+        ]
+        response, _, _, payload = post_assistant_with_context(
+            "Apakah jumlah itu tergolong rendah?",
+            riwayat=riwayat,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            payload["messages"][1:],
+            [
+                *riwayat,
+                {
+                    "role": "user",
+                    "content": payload["messages"][-1]["content"],
+                },
+            ],
+        )
+        self.assertIn(
+            "Apakah jumlah itu tergolong rendah?",
+            payload["messages"][-1]["content"],
+        )
+
+    def test_konteks_ai_mencantumkan_acuan_dan_batas_7_hari_database(self):
+        rentang = (
+            datetime(2026, 12, 8, 13, 53),
+            datetime(2026, 12, 15, 13, 53),
+        )
+        response, mocks, konteks, payload = post_assistant_with_context(
+            "Jelaskan kondisi penjualan.",
+            get_ringkasan_penjualan={
+                "jumlah_transaksi": 12,
+                "total_omzet": 600000,
+            },
+            get_rentang_penjualan_hari=rentang,
+            get_ringkasan_omzet_7_hari={
+                "jumlah_transaksi": 2,
+                "total_omzet": 50000,
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(konteks["waktu_acuan_database"], str(rentang[1]))
+        self.assertEqual(
+            konteks["rentang_data_7_hari"],
+            {
+                "mulai_inklusif": str(rentang[0]),
+                "akhir_eksklusif": str(rentang[1]),
+                "zona_waktu": "waktu database",
+            },
+        )
+        self.assertEqual(
+            konteks["ringkasan_penjualan_sepanjang_waktu"]["total_omzet"],
+            600000,
+        )
+        self.assertEqual(
+            konteks["ringkasan_omzet_7_hari_terakhir"]["total_omzet"],
+            50000,
+        )
+        self.assertIn(
+            "jangan memakai angka atau klaim dari jawaban lama",
+            payload["messages"][0]["content"],
+        )
+        mocks["get_ringkasan_omzet_7_hari"].assert_called_once_with(rentang)
+
     def test_assistant_kasir_hanya_menerima_konteks_katalog(self):
         response_ai = MagicMock()
         response_ai.read.return_value = json.dumps({
@@ -1099,6 +1232,10 @@ class TestAssistantAPI(unittest.TestCase):
         self.assertEqual(
             cursor_omzet.execute.call_args.args[1],
             rentang
+        )
+        self.assertIn(
+            "AVG(total)",
+            cursor_omzet.execute.call_args.args[0],
         )
         self.assertEqual(
             cursor_produk.execute.call_args.args[1],

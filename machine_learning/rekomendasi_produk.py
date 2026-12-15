@@ -6,11 +6,14 @@ from mlxtend.frequent_patterns import apriori
 
 from database import get_data_transaksi_produk
 
+MINIMUM_SUPPORT = 0.1
+MINIMUM_CONFIDENCE = 0.3
+
 
 def _aturan_apriori(basket):
     itemsets = apriori(
         basket,
-        min_support=0.1,
+        min_support=MINIMUM_SUPPORT,
         use_colnames=True,
     )
     if itemsets.empty:
@@ -31,7 +34,7 @@ def _aturan_apriori(basket):
             if not antecedent_support or not consequent_support:
                 continue
             confidence = pair_support / antecedent_support
-            if confidence < 0.3:
+            if confidence < MINIMUM_CONFIDENCE:
                 continue
             rules.append({
                 "antecedent": antecedent,
@@ -52,10 +55,17 @@ def analisis_semua_rekomendasi(batas=20, antecedent=None):
             "pesan": "Belum ada data transaksi.",
         }
 
-    df = pd.DataFrame(data)
+    df = pd.DataFrame(data).dropna(subset=["nama"]).copy()
+    df["nama"] = df["nama"].astype(str).str.strip()
+    df["_nama_key"] = df["nama"].str.casefold()
+    df = df[df["_nama_key"].ne("")]
+    label_produk = {}
+    for _, row in df.iterrows():
+        label_produk.setdefault(row["_nama_key"], row["nama"])
+    df["_nama_label"] = df["_nama_key"].map(label_produk)
     transaksi = (
-        df.groupby("transaksi_id")["nama"]
-        .apply(list)
+        df.groupby("transaksi_id")["_nama_label"]
+        .apply(lambda nama: sorted(set(nama), key=str.casefold))
         .tolist()
     )
     if len(transaksi) < 3:
@@ -71,8 +81,11 @@ def analisis_semua_rekomendasi(batas=20, antecedent=None):
     rules = _aturan_apriori(basket)
     ada_aturan = bool(rules)
     if antecedent is not None:
+        antecedent_normalized = antecedent.strip().casefold()
         rules = [
-            rule for rule in rules if rule["antecedent"] == antecedent
+            rule
+            for rule in rules
+            if rule["antecedent"].casefold() == antecedent_normalized
         ]
     rules.sort(
         key=lambda rule: (rule["confidence"], rule["lift"], rule["support"]),
@@ -95,9 +108,16 @@ def analisis_semua_rekomendasi(batas=20, antecedent=None):
             "Aturan dihitung dari transaksi aktual."
             if hasil
             else (
-                "Tidak ada rekomendasi untuk produk ini."
+                (
+                    "Tidak ditemukan aturan untuk produk ini yang memenuhi "
+                    "support minimum 10% dan confidence minimum 30%."
+                )
                 if antecedent is not None and ada_aturan
-                else "Tidak ditemukan pola pembelian dari transaksi aktual."
+                else (
+                    "Tidak ditemukan aturan asosiasi dari transaksi aktual "
+                    "yang memenuhi support minimum 10% dan confidence "
+                    "minimum 30%."
+                )
             )
         ),
     }

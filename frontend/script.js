@@ -126,6 +126,19 @@ const jumlahProdukAdmin = document.getElementById("jumlah-produk-admin");
 const jumlahStokRendahAdmin = document.getElementById(
     "jumlah-stok-rendah-admin"
 );
+const jumlahProdukStokAdmin = document.getElementById(
+    "jumlah-produk-stok-admin"
+);
+const jumlahStokRendahStokAdmin = document.getElementById(
+    "jumlah-stok-rendah-stok-admin"
+);
+const jumlahStokHabisAdmin = document.getElementById(
+    "jumlah-stok-habis-admin"
+);
+const jumlahPersediaanStokAdmin = document.getElementById(
+    "jumlah-persediaan-stok-admin"
+);
+const daftarStokAdmin = document.getElementById("daftar-stok-admin");
 const statusAdminProduk = document.getElementById("status-admin-produk");
 const statusAdminStok = document.getElementById("status-admin-stok");
 const formProdukAdmin = document.getElementById("form-produk-admin");
@@ -239,6 +252,7 @@ const konfirmasiPasswordKasirAdmin = document.getElementById(
 
 let aiSedangMemproses = false;
 let aiAdminSedangMemproses = false;
+let riwayatAiAdminContext = [];
 const BATAS_STOK_RENDAH = 5;
 
 function simpanTokenCsrfAdmin(token) {
@@ -363,6 +377,7 @@ async function muatProdukAdmin() {
         semuaProduk = hasil;
         renderProdukAdmin();
         renderPilihanProdukStokAdmin();
+        renderRingkasanStokAdmin();
         jumlahProdukAdmin.textContent = hasil.filter(
             (produk) => Boolean(produk.aktif)
         ).length.toLocaleString("id-ID");
@@ -423,6 +438,203 @@ function buatSelTabel(teks) {
     return sel;
 }
 
+function formatTanggalAdmin(nilai, hanyaTanggal = false) {
+    if (!nilai) {
+        return "—";
+    }
+
+    const teks = String(nilai);
+    const cocok = teks.match(
+        /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?)?$/
+    );
+    const tanggal = cocok
+        ? new Date(
+            Number(cocok[1]),
+            Number(cocok[2]) - 1,
+            Number(cocok[3]),
+            Number(cocok[4] || 0),
+            Number(cocok[5] || 0),
+            Number(cocok[6] || 0)
+        )
+        : new Date(teks);
+
+    if (Number.isNaN(tanggal.getTime())) {
+        return teks;
+    }
+
+    return new Intl.DateTimeFormat(
+        "id-ID",
+        hanyaTanggal
+            ? { day: "2-digit", month: "short", year: "numeric" }
+            : { dateStyle: "medium", timeStyle: "short" }
+    ).format(tanggal);
+}
+
+function renderMarkdownInline(container, teks) {
+    const pola = /(\*\*[^*\n]+\*\*|__[^_\n]+__|`[^`\n]+`|\*[^*\n]+\*|_[^_\n]+_)/g;
+    let posisi = 0;
+    let cocok = pola.exec(teks);
+
+    while (cocok) {
+        if (cocok.index > posisi) {
+            container.appendChild(
+                document.createTextNode(teks.slice(posisi, cocok.index))
+            );
+        }
+
+        const token = cocok[0];
+        let elemen;
+        let isi;
+        if (token.startsWith("**") || token.startsWith("__")) {
+            elemen = document.createElement("strong");
+            isi = token.slice(2, -2);
+        } else if (token.startsWith("`")) {
+            elemen = document.createElement("code");
+            isi = token.slice(1, -1);
+        } else {
+            elemen = document.createElement("em");
+            isi = token.slice(1, -1);
+        }
+        elemen.textContent = isi;
+        container.appendChild(elemen);
+        posisi = pola.lastIndex;
+        cocok = pola.exec(teks);
+    }
+
+    if (posisi < teks.length) {
+        container.appendChild(document.createTextNode(teks.slice(posisi)));
+    }
+}
+
+function renderMarkdownAman(container, teks) {
+    const baris = String(teks).replace(/\r\n?/g, "\n").split("\n");
+    let paragraf = [];
+    let daftarAktif = null;
+    let jenisDaftarAktif = "";
+
+    const tutupParagraf = () => {
+        if (!paragraf.length) {
+            return;
+        }
+        const elemen = document.createElement("p");
+        renderMarkdownInline(elemen, paragraf.join("\n"));
+        container.appendChild(elemen);
+        paragraf = [];
+    };
+
+    const tutupDaftar = () => {
+        daftarAktif = null;
+        jenisDaftarAktif = "";
+    };
+
+    const ambilSelTabel = (barisTabel) =>
+        barisTabel
+            .trim()
+            .replace(/^\|/, "")
+            .replace(/\|$/, "")
+            .split("|")
+            .map((sel) => sel.trim());
+
+    for (let indeks = 0; indeks < baris.length; indeks += 1) {
+        const teksBaris = baris[indeks];
+        const pagar = teksBaris.match(/^\s*(#{1,4})\s+(.+)$/);
+        const kode = teksBaris.match(/^\s*```/);
+        const daftar = teksBaris.match(/^\s*([-*+]|\d+\.)\s+(.+)$/);
+        const selTabel = teksBaris.includes("|")
+            ? ambilSelTabel(teksBaris)
+            : [];
+        const pemisahTabel = baris[indeks + 1]
+            ? ambilSelTabel(baris[indeks + 1])
+            : [];
+        const adalahPemisahTabel =
+            pemisahTabel.length > 1
+            && pemisahTabel.every((sel) => /^:?-{3,}:?$/.test(sel));
+
+        if (!teksBaris.trim()) {
+            tutupParagraf();
+            tutupDaftar();
+            continue;
+        }
+
+        if (kode) {
+            tutupParagraf();
+            tutupDaftar();
+            const isiKode = [];
+            indeks += 1;
+            while (indeks < baris.length && !/^\s*```/.test(baris[indeks])) {
+                isiKode.push(baris[indeks]);
+                indeks += 1;
+            }
+            const pre = document.createElement("pre");
+            const code = document.createElement("code");
+            code.textContent = isiKode.join("\n");
+            pre.appendChild(code);
+            container.appendChild(pre);
+            continue;
+        }
+
+        if (pagar) {
+            tutupParagraf();
+            tutupDaftar();
+            const heading = document.createElement(`h${pagar[1].length}`);
+            renderMarkdownInline(heading, pagar[2]);
+            container.appendChild(heading);
+            continue;
+        }
+
+        if (selTabel.length > 1 && adalahPemisahTabel) {
+            tutupParagraf();
+            tutupDaftar();
+            const tabel = document.createElement("table");
+            const thead = document.createElement("thead");
+            const barisHeader = document.createElement("tr");
+            selTabel.forEach((isi) => {
+                const th = document.createElement("th");
+                renderMarkdownInline(th, isi);
+                barisHeader.appendChild(th);
+            });
+            thead.appendChild(barisHeader);
+            tabel.appendChild(thead);
+            const tbody = document.createElement("tbody");
+            indeks += 2;
+            while (indeks < baris.length && baris[indeks].includes("|")) {
+                const tr = document.createElement("tr");
+                ambilSelTabel(baris[indeks]).forEach((isi) => {
+                    const td = document.createElement("td");
+                    renderMarkdownInline(td, isi);
+                    tr.appendChild(td);
+                });
+                tbody.appendChild(tr);
+                indeks += 1;
+            }
+            tabel.appendChild(tbody);
+            container.appendChild(tabel);
+            indeks -= 1;
+            continue;
+        }
+
+        if (daftar) {
+            tutupParagraf();
+            const jenisDaftar = /^\d/.test(daftar[1]) ? "ol" : "ul";
+            if (jenisDaftarAktif !== jenisDaftar) {
+                tutupDaftar();
+                daftarAktif = document.createElement(jenisDaftar);
+                jenisDaftarAktif = jenisDaftar;
+                container.appendChild(daftarAktif);
+            }
+            const item = document.createElement("li");
+            renderMarkdownInline(item, daftar[2]);
+            daftarAktif.appendChild(item);
+            continue;
+        }
+
+        tutupDaftar();
+        paragraf.push(teksBaris);
+    }
+
+    tutupParagraf();
+}
+
 async function muatRiwayatKasir() {
     statusRiwayatKasir.textContent = "Memuat riwayat transaksi…";
     try {
@@ -450,7 +662,7 @@ async function muatRiwayatKasir() {
                 const baris = document.createElement("tr");
                 baris.append(
                     buatSelTabel(`#${item.id}`),
-                    buatSelTabel(String(item.tanggal ?? "—")),
+                    buatSelTabel(formatTanggalAdmin(item.tanggal)),
                     buatSelTabel(String(item.nama ?? "—")),
                     buatSelTabel(String(item.jumlah ?? "—")),
                     buatSelTabel(
@@ -526,7 +738,7 @@ async function muatRiwayatAdmin() {
                 selDetail.appendChild(tombolDetail);
                 baris.append(
                     buatSelTabel(`#${item.id}`),
-                    buatSelTabel(String(item.tanggal ?? "—")),
+                    buatSelTabel(formatTanggalAdmin(item.tanggal)),
                     buatSelTabel(item.namaProduk.join(", ") || "Tanpa item"),
                     buatSelTabel(String(item.jumlahProduk)),
                     buatSelTabel(
@@ -574,17 +786,41 @@ async function tampilkanDetailTransaksiAdmin(transaksiId) {
         const transaksi = detail[0] || {};
         const ringkasan = document.createElement("p");
         ringkasan.textContent =
-            `Tanggal: ${transaksi.tanggal || "—"} · Total Rp ${Number(transaksi.total || 0).toLocaleString("id-ID")} · Dibayar Rp ${Number(transaksi.uang_diterima || 0).toLocaleString("id-ID")} · Kembalian Rp ${Number(transaksi.kembalian || 0).toLocaleString("id-ID")}`;
+            `Tanggal: ${formatTanggalAdmin(transaksi.tanggal)} · Total Rp ${Number(transaksi.total || 0).toLocaleString("id-ID")} · Dibayar Rp ${Number(transaksi.uang_diterima || 0).toLocaleString("id-ID")} · Kembalian Rp ${Number(transaksi.kembalian || 0).toLocaleString("id-ID")}`;
         detailTransaksiAdmin.appendChild(ringkasan);
+        const wrapperTabel = document.createElement("div");
+        wrapperTabel.className = "tabel-admin-wrapper detail-transaksi-wrapper";
+        const tabel = document.createElement("table");
+        tabel.className = "tabel-admin";
+        const thead = document.createElement("thead");
+        const barisHeader = document.createElement("tr");
+        ["Produk", "Jumlah", "Harga", "Subtotal"].forEach((judulKolom) => {
+            const th = document.createElement("th");
+            th.textContent = judulKolom;
+            barisHeader.appendChild(th);
+        });
+        thead.appendChild(barisHeader);
+        const tbody = document.createElement("tbody");
         detail.forEach((item) => {
             if (!item.nama) {
                 return;
             }
-            const baris = document.createElement("p");
-            baris.textContent =
-                `${item.nama}: ${item.jumlah} × Rp ${Number(item.harga).toLocaleString("id-ID")}`;
-            detailTransaksiAdmin.appendChild(baris);
+            const baris = document.createElement("tr");
+            baris.append(
+                buatSelTabel(String(item.nama)),
+                buatSelTabel(Number(item.jumlah || 0).toLocaleString("id-ID")),
+                buatSelTabel(
+                    `Rp ${Number(item.harga || 0).toLocaleString("id-ID")}`
+                ),
+                buatSelTabel(
+                    `Rp ${Number(item.subtotal || 0).toLocaleString("id-ID")}`
+                )
+            );
+            tbody.appendChild(baris);
         });
+        tabel.append(thead, tbody);
+        wrapperTabel.appendChild(tabel);
+        detailTransaksiAdmin.appendChild(wrapperTabel);
     } catch (error) {
         detailTransaksiAdmin.textContent =
             "Detail transaksi tidak dapat dimuat.";
@@ -627,11 +863,30 @@ function renderGrafikAdmin(canvasId, type, title, labels, values, label) {
                 maintainAspectRatio: false,
                 plugins: {
                     title: { display: true, text: title },
-                    tooltip: { enabled: true },
+                    tooltip: {
+                        enabled: true,
+                        callbacks: {
+                            label: (context) => {
+                                const value = Number(context.raw ?? 0);
+                                const formatted = value.toLocaleString("id-ID");
+                                return /rp|pendapatan/i.test(label)
+                                    ? `${context.label}: Rp ${formatted}`
+                                    : `${context.label}: ${formatted} ${label}`;
+                            },
+                        },
+                    },
                     legend: { display: true },
                 },
                 scales: type === "doughnut" ? {} : {
                     y: { beginAtZero: true },
+                    x: {
+                        ticks: {
+                            autoSkip: true,
+                            maxRotation: 0,
+                            minRotation: 0,
+                            maxTicksLimit: 8,
+                        },
+                    },
                 },
             },
         })
@@ -652,9 +907,13 @@ function tambahPesanAiAdmin(teks, pengirim) {
     konten.className = "pesan-ai-admin-content";
     const pembicara = document.createElement("strong");
     pembicara.textContent = isAdmin ? "Anda" : "AI Assistant";
-    const teksPesan = document.createElement("p");
+    const teksPesan = document.createElement("div");
     teksPesan.className = "pesan-ai-admin-text";
-    teksPesan.textContent = teks;
+    if (isAdmin) {
+        teksPesan.textContent = teks;
+    } else {
+        renderMarkdownAman(teksPesan, teks);
+    }
     const waktu = document.createElement("time");
     waktu.className = "pesan-ai-admin-time";
     waktu.dateTime = new Date().toISOString();
@@ -702,7 +961,7 @@ function renderStatusDatabaseAdmin(status) {
             ? Number(status.jumlah_transaksi).toLocaleString("id-ID")
             : "Tidak tersedia";
     transaksiTerakhirStatusAdmin.textContent = status.transaksi_terakhir
-        ? String(status.transaksi_terakhir).replace("T", " ")
+        ? formatTanggalAdmin(status.transaksi_terakhir)
         : "Belum ada transaksi";
     tabelAutentikasiAdmin.textContent =
         tables.app_users === true && tables.app_sessions === true
@@ -758,9 +1017,7 @@ function renderRingkasanOperasionalDashboard(hasil) {
         aktivitasTerbaruAdmin,
         hasil.aktivitas_transaksi_terbaru,
         (transaksi) => {
-            const tanggal = transaksi.tanggal
-                ? String(transaksi.tanggal).replace("T", " ")
-                : "Tanggal tidak tersedia";
+            const tanggal = formatTanggalAdmin(transaksi.tanggal);
             const total = Number(transaksi.total).toLocaleString("id-ID");
             return `#${transaksi.id} · ${tanggal} · Rp ${total}`;
         },
@@ -806,7 +1063,13 @@ async function kirimPertanyaanAiAdmin(event) {
                 "X-CSRF-Token": csrfTokenAdmin,
             },
             credentials: "include",
-            body: JSON.stringify({ pertanyaan }),
+            body: JSON.stringify({
+                pertanyaan,
+                riwayat: riwayatAiAdminContext.slice(-10).map((pesan) => ({
+                    role: pesan.role,
+                    content: pesan.content.slice(-4000),
+                })),
+            }),
             signal: controller.signal,
         });
         if (response.status === 401) {
@@ -823,6 +1086,13 @@ async function kirimPertanyaanAiAdmin(event) {
         }
         pesanMemproses.remove();
         tambahPesanAiAdmin(hasil.jawaban, "AI Admin");
+        riwayatAiAdminContext.push(
+            { role: "user", content: pertanyaan },
+            { role: "assistant", content: hasil.jawaban }
+        );
+        if (riwayatAiAdminContext.length > 10) {
+            riwayatAiAdminContext = riwayatAiAdminContext.slice(-10);
+        }
         statusAiAdmin.textContent = "";
     } catch (error) {
         pesanMemproses.remove();
@@ -930,19 +1200,19 @@ async function muatAnalisisAdmin() {
             tren.forEach((item) => {
                 const baris = document.createElement("li");
                 baris.textContent =
-                    `${item.tanggal}: Rp ${Number(item.omzet || 0).toLocaleString("id-ID")} · ${Number(item.jumlah_transaksi || 0)} transaksi`;
+                    `${formatTanggalAdmin(item.tanggal, true)}: Rp ${Number(item.omzet || 0).toLocaleString("id-ID")} · ${Number(item.jumlah_transaksi || 0)} transaksi`;
                 daftarHarian.appendChild(baris);
             });
             analisisHarianAdmin.appendChild(daftarHarian);
         }
         renderGrafikAdmin(
             "grafik-omzet-admin", "line", "Omzet harian",
-            tren.map((item) => String(item.tanggal)),
+            tren.map((item) => formatTanggalAdmin(item.tanggal, true)),
             tren.map((item) => Number(item.omzet || 0)), "Omzet (Rp)"
         );
         renderGrafikAdmin(
             "grafik-transaksi-admin", "bar", "Jumlah transaksi harian",
-            tren.map((item) => String(item.tanggal)),
+            tren.map((item) => formatTanggalAdmin(item.tanggal, true)),
             tren.map((item) => Number(item.jumlah_transaksi || 0)), "Transaksi"
         );
         const bestSellers = Array.isArray(hasil.produk_terlaris)
@@ -955,12 +1225,12 @@ async function muatAnalisisAdmin() {
         );
         renderGrafikAdmin(
             "grafik-analisis-omzet-admin", "line", "Tren omzet harian",
-            tren.map((item) => String(item.tanggal)),
+            tren.map((item) => formatTanggalAdmin(item.tanggal, true)),
             tren.map((item) => Number(item.omzet || 0)), "Omzet (Rp)"
         );
         renderGrafikAdmin(
             "grafik-analisis-transaksi-admin", "bar", "Tren jumlah transaksi",
-            tren.map((item) => String(item.tanggal)),
+            tren.map((item) => formatTanggalAdmin(item.tanggal, true)),
             tren.map((item) => Number(item.jumlah_transaksi || 0)), "Transaksi"
         );
         const revenue = Array.isArray(hasil.pendapatan_per_produk)
@@ -1012,6 +1282,9 @@ async function muatPenggunaAdmin() {
             const status = buatSelTabel(
                 user.is_active ? "Aktif" : "Nonaktif"
             );
+            status.className = user.is_active
+                ? "status-akun-aktif"
+                : "status-akun-nonaktif";
             const actions = document.createElement("td");
             [
                 ["Edit email", "email"],
@@ -1220,8 +1493,11 @@ async function muatKasirAdmin() {
             const status = buatSelTabel(
                 user.is_active ? "Aktif" : "Nonaktif"
             );
+            status.className = user.is_active
+                ? "status-akun-aktif"
+                : "status-akun-nonaktif";
             const created = buatSelTabel(
-                user.created_at ? String(user.created_at).replace("T", " ") : "—"
+                user.created_at ? formatTanggalAdmin(user.created_at) : "—"
             );
             const actions = document.createElement("td");
             [
@@ -1432,14 +1708,47 @@ async function muatPrediksiAdmin() {
             hasilPrediksiAdmin.textContent =
                 "Data belum cukup untuk menghasilkan prediksi.";
         } else {
-            const daftar = document.createElement("ul");
-            hasil.hasil.forEach((item) => {
-                const baris = document.createElement("li");
-                baris.textContent =
-                    `${item.nama_produk}: ${item.prediksi_penjualan} unit (${item.tanggal_prediksi}) · MAE ${item.mae === null ? "belum cukup data" : item.mae} · baseline ${item.mae_baseline === null ? "belum cukup data" : item.mae_baseline}`;
-                daftar.appendChild(baris);
+            const wrapper = document.createElement("div");
+            wrapper.className = "tabel-admin-wrapper";
+            const tabel = document.createElement("table");
+            tabel.className = "tabel-admin tabel-prediksi-admin";
+            const thead = document.createElement("thead");
+            const barisHeader = document.createElement("tr");
+            [
+                "Produk",
+                "Jumlah prediksi",
+                "Tanggal prediksi",
+                "MAE",
+                "Baseline MAE",
+            ].forEach((judulKolom) => {
+                const th = document.createElement("th");
+                th.textContent = judulKolom;
+                barisHeader.appendChild(th);
             });
-            hasilPrediksiAdmin.appendChild(daftar);
+            thead.appendChild(barisHeader);
+            const tbody = document.createElement("tbody");
+            hasil.hasil.forEach((item) => {
+                const baris = document.createElement("tr");
+                const formatKesalahan = (nilai) =>
+                    nilai === null || nilai === undefined
+                        ? "Belum cukup data"
+                        : Number(nilai).toLocaleString("id-ID", {
+                            maximumFractionDigits: 2,
+                        });
+                baris.append(
+                    buatSelTabel(String(item.nama_produk ?? "—")),
+                    buatSelTabel(
+                        `${Number(item.prediksi_penjualan || 0).toLocaleString("id-ID")} unit`
+                    ),
+                    buatSelTabel(formatTanggalAdmin(item.tanggal_prediksi, true)),
+                    buatSelTabel(formatKesalahan(item.mae)),
+                    buatSelTabel(formatKesalahan(item.mae_baseline))
+                );
+                tbody.appendChild(baris);
+            });
+            tabel.append(thead, tbody);
+            wrapper.appendChild(tabel);
+            hasilPrediksiAdmin.appendChild(wrapper);
         }
         statusPrediksiAdmin.textContent = "";
     } catch (error) {
@@ -1470,16 +1779,54 @@ async function cariRekomendasiAdmin(event) {
             }
         );
         hasilRekomendasiAdmin.replaceChildren();
-        statusDashboardAdmin.textContent = "";
         if (!Array.isArray(hasil.hasil) || hasil.hasil.length === 0) {
             hasilRekomendasiAdmin.textContent =
                 hasil.pesan || "Belum ada pola rekomendasi yang didukung data transaksi.";
         } else {
             hasil.hasil.forEach((item) => {
-                const baris = document.createElement("p");
-                baris.textContent =
-                    `${item.antecedent} → ${item.consequent} · support ${item.support} · confidence ${item.confidence} · lift ${item.lift}`;
-                hasilRekomendasiAdmin.appendChild(baris);
+                const kartu = document.createElement("article");
+                kartu.className = "kartu-rekomendasi-admin";
+                const judul = document.createElement("h4");
+                judul.textContent = String(item.consequent ?? "Produk");
+                const pemicu = document.createElement("p");
+                pemicu.textContent =
+                    `Pemicu: ${String(item.antecedent ?? namaProduk)}`;
+                const metrik = document.createElement("dl");
+                metrik.className = "metrik-rekomendasi-admin";
+                [
+                    ["Support", item.support, true],
+                    ["Confidence", item.confidence, true],
+                    ["Lift", item.lift, false],
+                ].forEach(([label, nilai, persentase]) => {
+                    const pasangan = document.createElement("div");
+                    const istilah = document.createElement("dt");
+                    istilah.textContent = label;
+                    const nilaiMetrik = document.createElement("dd");
+                    const angka = Number(nilai);
+                    nilaiMetrik.textContent = Number.isFinite(angka)
+                        ? persentase
+                            ? `${(angka * 100).toLocaleString("id-ID", {
+                                maximumFractionDigits: 1,
+                            })}%`
+                            : angka.toLocaleString("id-ID", {
+                                maximumFractionDigits: 2,
+                            })
+                        : "—";
+                    pasangan.append(istilah, nilaiMetrik);
+                    metrik.appendChild(pasangan);
+                });
+                const penjelasan = document.createElement("p");
+                penjelasan.className = "catatan-admin";
+                const confidence = Number(item.confidence);
+                const confidenceLabel = Number.isFinite(confidence)
+                    ? `${(confidence * 100).toLocaleString("id-ID", {
+                        maximumFractionDigits: 1,
+                    })}%`
+                    : "sebagian";
+                penjelasan.textContent =
+                    `${confidenceLabel} transaksi yang memuat ${String(item.antecedent ?? namaProduk)} juga memuat ${String(item.consequent ?? "produk rekomendasi")}. Pola ini dapat dipertimbangkan untuk bundling atau penempatan produk, bukan jaminan penjualan.`;
+                kartu.append(judul, pemicu, metrik, penjelasan);
+                hasilRekomendasiAdmin.appendChild(kartu);
             });
         }
         statusRekomendasiAdmin.textContent = "";
@@ -1525,6 +1872,7 @@ function renderProdukAdmin() {
         const stok = document.createElement("td");
         const status = document.createElement("td");
         const aksi = document.createElement("td");
+        aksi.className = "tabel-admin-aksi";
         const stokRendah = Number(produk.stok) <= BATAS_STOK_RENDAH;
         const tombolEdit = document.createElement("button");
         const tombolStatus = document.createElement("button");
@@ -1541,16 +1889,21 @@ function renderProdukAdmin() {
             ? (stokRendah ? "Aktif · stok rendah" : "Aktif")
             : "Nonaktif";
         tombolEdit.type = "button";
+        tombolEdit.className = "aksi-edit-produk-admin";
         tombolEdit.textContent = "Edit";
         tombolEdit.disabled = !adminMutasiDiizinkan;
         tombolEdit.dataset.aksiAdmin = "edit-produk";
         tombolEdit.dataset.produkId = String(produk.id);
         tombolStatus.type = "button";
+        tombolStatus.className = aktif
+            ? "aksi-status-produk-admin aksi-nonaktifkan-produk-admin"
+            : "aksi-status-produk-admin aksi-aktifkan-produk-admin";
         tombolStatus.textContent = aktif ? "Nonaktifkan" : "Aktifkan";
         tombolStatus.disabled = !adminMutasiDiizinkan;
         tombolStatus.dataset.aksiAdmin = "status-produk";
         tombolStatus.dataset.produkId = String(produk.id);
         tombolHapus.type = "button";
+        tombolHapus.className = "aksi-hapus-produk-admin";
         tombolHapus.textContent = "Hapus aman";
         tombolHapus.disabled = !adminMutasiDiizinkan;
         tombolHapus.dataset.aksiAdmin = "hapus-produk";
@@ -1582,12 +1935,69 @@ function renderPilihanProdukStokAdmin() {
     }
 }
 
+function renderRingkasanStokAdmin() {
+    const produkAktif = semuaProduk.filter((produk) => Boolean(produk.aktif));
+    jumlahProdukStokAdmin.textContent =
+        produkAktif.length.toLocaleString("id-ID");
+    const stokAktif = produkAktif.map((produk) => Number(produk.stok));
+    jumlahPersediaanStokAdmin.textContent = stokAktif.every(
+        (stok) => Number.isSafeInteger(stok) && stok >= 0
+    )
+        ? stokAktif.reduce((total, stok) => total + stok, 0)
+            .toLocaleString("id-ID")
+        : "—";
+    jumlahStokRendahStokAdmin.textContent = produkAktif.filter(
+        (produk) => Number(produk.stok) <= BATAS_STOK_RENDAH
+    ).length.toLocaleString("id-ID");
+    jumlahStokHabisAdmin.textContent = produkAktif.filter(
+        (produk) => Number(produk.stok) === 0
+    ).length.toLocaleString("id-ID");
+
+    daftarStokAdmin.replaceChildren();
+    if (semuaProduk.length === 0) {
+        const row = document.createElement("tr");
+        const cell = buatSelTabel("Belum ada produk pada database.");
+        cell.colSpan = 3;
+        row.appendChild(cell);
+        daftarStokAdmin.appendChild(row);
+        return;
+    }
+
+    semuaProduk.forEach((produk) => {
+        const row = document.createElement("tr");
+        const nama = buatSelTabel(String(produk.nama ?? "—"));
+        const stok = Number(produk.stok);
+        const jumlah = buatSelTabel(
+            Number.isFinite(stok) ? stok.toLocaleString("id-ID") : "—"
+        );
+        const kondisi = buatSelTabel(
+            !produk.aktif
+                ? "Nonaktif"
+                : stok === 0
+                    ? "Habis"
+                    : stok <= BATAS_STOK_RENDAH
+                        ? "Rendah"
+                        : "Aman"
+        );
+        kondisi.className = !produk.aktif
+            ? "produk-nonaktif"
+            : stok === 0
+                ? "stok-habis"
+                : stok <= BATAS_STOK_RENDAH
+                    ? "stok-rendah"
+                    : "stok-aman";
+        row.append(nama, jumlah, kondisi);
+        daftarStokAdmin.appendChild(row);
+    });
+}
+
 function aturKontrolMutasiAdmin(diizinkan) {
     adminMutasiDiizinkan = diizinkan;
     formProdukAdminFieldset.disabled = !diizinkan;
     formStokAdminFieldset.disabled = !diizinkan;
     formPenggunaAdminFieldset.disabled = !diizinkan;
     formKasirAdminFieldset.disabled = !diizinkan;
+    tombolBatalEditProdukAdmin.hidden = idProdukEditAdmin.value === "";
     tombolBatalEditProdukAdmin.disabled =
         !diizinkan || idProdukEditAdmin.value === "";
     renderProdukAdmin();
@@ -1609,7 +2019,10 @@ function kembaliKeLogin(pesan = "") {
     daftarPenggunaAdmin.replaceChildren();
     statusPenggunaAdmin.textContent = "";
     formPenggunaAdmin.reset();
+    batalkanEditProdukAdmin();
+    formStokAdmin.reset();
     detailTransaksiAdmin.replaceChildren();
+    riwayatAiAdminContext = [];
     riwayatAiAdmin.replaceChildren();
     tambahPesanAiAdmin(
         "AI Admin siap membantu pertanyaan operasional.",
@@ -1631,6 +2044,11 @@ function kembaliKeLogin(pesan = "") {
     rataTransaksiDashboardAdmin.textContent = "—";
     jumlahProdukAdmin.textContent = "—";
     jumlahStokRendahAdmin.textContent = "—";
+    jumlahProdukStokAdmin.textContent = "—";
+    jumlahPersediaanStokAdmin.textContent = "—";
+    jumlahStokRendahStokAdmin.textContent = "—";
+    jumlahStokHabisAdmin.textContent = "—";
+    daftarStokAdmin.replaceChildren();
     periodePrediksiAdmin.textContent = "";
     statusAnalisisAdmin.textContent = "";
     perbandinganAnalisisAdmin.textContent = "";
@@ -1917,6 +2335,7 @@ function batalkanEditProdukAdmin() {
     tombolSimpanProdukAdmin.textContent = "Tambah produk";
     inputStokAwalAdmin.disabled = false;
     inputStokAwalAdmin.required = true;
+    tombolBatalEditProdukAdmin.hidden = true;
     tombolBatalEditProdukAdmin.disabled =
         !adminMutasiDiizinkan || idProdukEditAdmin.value === "";
 }
@@ -1991,6 +2410,7 @@ function mulaiEditProdukAdmin(produkId) {
     inputStokAwalAdmin.required = false;
     judulFormProdukAdmin.textContent = "Edit produk";
     tombolSimpanProdukAdmin.textContent = "Simpan perubahan";
+    tombolBatalEditProdukAdmin.hidden = false;
     tombolBatalEditProdukAdmin.disabled = false;
     statusAdminProduk.textContent =
         "Edit hanya mengubah nama dan harga; stok dikelola terpisah.";
@@ -2077,6 +2497,20 @@ async function sesuaikanStokAdmin(event) {
         return;
     }
 
+    const produk = semuaProduk.find(
+        (item) => Number(item.id) === produkId && Boolean(item.aktif)
+    );
+    if (!produk) {
+        statusAdminStok.textContent =
+            "Produk aktif tidak ditemukan. Muat ulang daftar produk.";
+        return;
+    }
+    if (operasi === "kurangi" && jumlah > Number(produk.stok)) {
+        statusAdminStok.textContent =
+            `Stok tidak mencukupi. Stok tersedia: ${Number(produk.stok).toLocaleString("id-ID")} unit.`;
+        return;
+    }
+
     const tombolKirim = event.submitter;
     tombolKirim.disabled = true;
     try {
@@ -2089,9 +2523,13 @@ async function sesuaikanStokAdmin(event) {
             }
         );
         inputJumlahPerubahanStokAdmin.value = "";
+        const stokAktual = hasil.data && Number(hasil.data.stok);
+        const pesanSukses = Number.isInteger(stokAktual)
+            ? `${hasil.pesan || "Stok produk berhasil diperbarui."} Stok aktual: ${stokAktual.toLocaleString("id-ID")} unit.`
+            : `${hasil.pesan || "Perubahan stok berhasil disimpan."} Nilai stok aktual tidak tersedia pada respons.`;
         await perbaruiDaftarSetelahMutasi(
             statusAdminStok,
-            hasil.pesan || "Stok produk berhasil diperbarui."
+            pesanSukses
         );
     } catch (error) {
         statusAdminStok.textContent = error.message;
@@ -2421,9 +2859,15 @@ function tambahPesanAi(
     namaPengirim.className = "pesan-ai-pengirim";
     namaPengirim.textContent = pengirim;
 
-    const isiPesan = document.createElement("p");
+    const isiPesan = document.createElement(
+        kelas.includes("assistant") ? "div" : "p"
+    );
     isiPesan.className = "pesan-ai-teks";
-    isiPesan.textContent = teks;
+    if (kelas.includes("assistant")) {
+        renderMarkdownAman(isiPesan, teks);
+    } else {
+        isiPesan.textContent = teks;
+    }
 
     konten.append(namaPengirim, isiPesan);
 

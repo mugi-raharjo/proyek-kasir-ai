@@ -3279,8 +3279,436 @@ body[data-role="cashier"] main#aplikasi-terautentikasi {
     padding: 35px 30px;
 }
 
+.pesan-ai-admin-text > :first-child,
+.pesan-ai-teks > :first-child {
+    margin-top: 0;
+}
+
+.pesan-ai-admin-text > :last-child,
+.pesan-ai-teks > :last-child {
+    margin-bottom: 0;
+}
+
+.pesan-ai-admin-text p,
+.pesan-ai-teks p {
+    margin: 0 0 10px;
+}
+
+.pesan-ai-admin-text h1,
+.pesan-ai-admin-text h2,
+.pesan-ai-admin-text h3,
+.pesan-ai-admin-text h4,
+.pesan-ai-teks h1,
+.pesan-ai-teks h2,
+.pesan-ai-teks h3,
+.pesan-ai-teks h4 {
+    margin: 12px 0 7px;
+    color: inherit;
+    font-size: 1.05em;
+}
+
+.pesan-ai-admin-text ul,
+.pesan-ai-admin-text ol,
+.pesan-ai-teks ul,
+.pesan-ai-teks ol {
+    margin: 5px 0 12px;
+    padding-left: 22px;
+}
+
+.pesan-ai-admin-text pre,
+.pesan-ai-teks pre {
+    max-width: 100%;
+    overflow: auto;
+    padding: 11px 13px;
+    border: 1px solid rgba(120, 136, 160, 0.25);
+    border-radius: 9px;
+    background: rgba(15, 23, 42, 0.06);
+    white-space: pre;
+}
+
+.pesan-ai-admin-text code,
+.pesan-ai-teks code {
+    overflow-wrap: anywhere;
+    font-family: Consolas, "Courier New", monospace;
+}
+
+.pesan-ai-admin-text table,
+.pesan-ai-teks table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+}
+
+.pesan-ai-admin-text th,
+.pesan-ai-admin-text td,
+.pesan-ai-teks th,
+.pesan-ai-teks td {
+    padding: 7px 9px;
+    border: 1px solid rgba(120, 136, 160, 0.28);
+    text-align: left;
+}
+
+body[data-role="admin"] .pesan-ai-admin-text {
+    display: block;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+body[data-role="admin"] .pesan-ai-admin-text p {
+    white-space: pre-wrap;
+}
+
+body[data-role="admin"] .tabel-admin-aksi {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    white-space: normal;
+}
+
+body[data-role="admin"] .kartu-rekomendasi-admin {
+    margin: 12px 0;
+    padding: 17px;
+    border: 1px solid var(--admin-line);
+    border-radius: var(--admin-radius);
+    background: #fff;
+}
+
+body[data-role="admin"] .kartu-rekomendasi-admin h4 {
+    margin: 0 0 5px;
+    color: #17243b;
+}
+
+body[data-role="admin"] .kartu-rekomendasi-admin > p {
+    margin: 7px 0;
+}
+
+body[data-role="admin"] .metrik-rekomendasi-admin {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin: 14px 0;
+}
+
+body[data-role="admin"] .metrik-rekomendasi-admin > div {
+    padding: 10px 12px;
+    border: 1px solid var(--admin-line);
+    border-radius: 10px;
+    background: #f8faff;
+}
+
+body[data-role="admin"] .metrik-rekomendasi-admin dt {
+    color: #748097;
+    font-size: 11px;
+}
+
+body[data-role="admin"] .metrik-rekomendasi-admin dd {
+    margin: 4px 0 0;
+    color: #17243b;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+body[data-role="admin"] .detail-transaksi-wrapper {
+    max-width: 100%;
+}
+
 @media (max-width: 600px) {
     body[data-role="cashier"] main#aplikasi-terautentikasi {
         padding: 25px 15px;
+    }
+
+    body[data-role="admin"] .metrik-rekomendasi-admin {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+body[data-role="admin"] .panel-admin[data-admin-panel="dashboard"] {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+body[data-role="admin"] .panel-admin[data-admin-panel="dashboard"] > h3,
+body[data-role="admin"] .panel-admin[data-admin-panel="dashboard"] > .kartu-ringkasan-admin,
+body[data-role="admin"] .panel-admin[data-admin-panel="dashboard"] > #status-dashboard-admin,
+body[data-role="admin"] .panel-admin[data-admin-panel="dashboard"] > .dashboard-detail-grid {
+    grid-column: 1 / -1;
+}
+
+body[data-role="admin"] .panel-admin[data-admin-panel="dashboard"] > .grafik-admin {
+    min-width: 0;
+}
+
+body[data-role="admin"] .panel-admin[data-admin-panel="analisis"] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+body[data-role="admin"] .panel-admin[data-admin-panel="analisis"] > h3,
+body[data-role="admin"] .panel-admin[data-admin-panel="analisis"] > .admin-filter-row,
+body[data-role="admin"] .panel-admin[data-admin-panel="analisis"] > #status-analisis-admin,
+body[data-role="admin"] .panel-admin[data-admin-panel="analisis"] > #perbandingan-analisis-admin,
+body[data-role="admin"] .panel-admin[data-admin-panel="analisis"] > .kartu-ringkasan-admin,
+body[data-role="admin"] .panel-admin[data-admin-panel="analisis"] > h4,
+body[data-role="admin"] .panel-admin[data-admin-panel="analisis"] > .tabel-admin-wrapper,
+body[data-role="admin"] .panel-admin[data-admin-panel="analisis"] > .analisis-harian-admin {
+    grid-column: 1 / -1;
+}
+
+body[data-role="admin"] .panel-admin[data-admin-panel="analisis"] > .kartu-ringkasan-admin {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+body[data-role="admin"] .panel-admin[data-admin-panel="analisis"] > .grafik-admin {
+    min-width: 0;
+    margin: 0;
+}
+
+body[data-role="admin"] .panel-admin[data-admin-panel="analisis"] > .grafik-kontribusi-admin {
+    grid-column: 1 / -1;
+}
+
+body[data-role="admin"] .panel-admin[data-admin-panel="analisis"] > h4 {
+    margin: 8px 0 -7px;
+}
+
+body[data-role="admin"] .admin-filter-row {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 4px 0 16px;
+}
+
+body[data-role="admin"] .admin-filter-row label {
+    display: grid;
+    flex: 1 1 180px;
+    gap: 6px;
+    min-width: 0;
+    margin: 0;
+    color: #53627a;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+body[data-role="admin"] .admin-filter-row input,
+body[data-role="admin"] .admin-filter-row select {
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 11px;
+    color: #273650;
+    background: #fff;
+    border: 1px solid #d5deeb;
+    border-radius: 9px;
+    font: inherit;
+}
+
+body[data-role="admin"] .admin-filter-row input:focus,
+body[data-role="admin"] .admin-filter-row select:focus {
+    border-color: #8caaf0;
+    outline: 3px solid rgba(50, 105, 232, 0.1);
+}
+
+body[data-role="admin"] .admin-filter-row button {
+    flex: 0 0 auto;
+}
+
+body[data-role="admin"] .ringkasan-stok-admin {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 8px 0 18px;
+}
+
+body[data-role="admin"] .ringkasan-stok-admin article {
+    min-height: 100px;
+}
+
+body[data-role="admin"] .panel-admin[data-admin-panel="stok"] .tabel-admin {
+    min-width: 420px;
+}
+
+body[data-role="admin"] .tabel-admin tbody tr:nth-child(even) {
+    background: #fafbfe;
+}
+
+body[data-role="admin"] .tabel-admin .stok-habis,
+body[data-role="admin"] .tabel-admin .status-akun-nonaktif {
+    color: #b42332;
+    font-weight: 700;
+}
+
+body[data-role="admin"] .tabel-admin .status-akun-aktif {
+    color: #18845a;
+    font-weight: 700;
+}
+
+body[data-role="admin"] .tabel-admin-aksi button {
+    min-height: 34px;
+    padding: 6px 9px;
+    font-size: 11px;
+}
+
+body[data-role="admin"] .tabel-admin-aksi .aksi-edit-produk-admin {
+    color: #315fc2;
+    background: #f2f6ff;
+    border-color: #dce7ff;
+}
+
+body[data-role="admin"] .tabel-admin-aksi .aksi-nonaktifkan-produk-admin,
+body[data-role="admin"] .tabel-admin-aksi .aksi-hapus-produk-admin {
+    color: #a33a42;
+    background: #fff5f4;
+    border-color: #f2d9d8;
+}
+
+body[data-role="admin"] .tabel-admin-aksi .aksi-aktifkan-produk-admin {
+    color: #18764f;
+    background: #f0faf5;
+    border-color: #d7eee1;
+}
+
+body[data-role="admin"] .panel-admin[data-admin-panel="pengguna"] > section {
+    padding-top: 20px;
+    margin-top: 24px;
+    border-top: 1px solid var(--admin-line);
+}
+
+body[data-role="admin"] .panel-admin[data-admin-panel="transaksi"] #detail-transaksi-admin {
+    padding: 0 2px;
+}
+
+body[data-role="admin"] .detail-transaksi-wrapper .tabel-admin {
+    min-width: 520px;
+}
+
+body[data-role="admin"] .panel-admin.panel-ai-admin {
+    padding: 0;
+}
+
+body[data-role="admin"] .ai-admin-card {
+    height: min(740px, calc(100dvh - 175px));
+    min-height: 520px;
+    max-height: none;
+}
+
+body[data-role="admin"] .riwayat-ai-admin {
+    flex: 1 1 0;
+    min-height: 170px;
+    max-height: none;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+}
+
+body[data-role="admin"] .pesan-ai-admin {
+    width: fit-content;
+    max-width: min(82%, 760px);
+}
+
+body[data-role="admin"] .pesan-ai-admin-content {
+    overflow-wrap: anywhere;
+}
+
+body[data-role="admin"] .ai-admin-suggestions {
+    flex: 0 0 auto;
+}
+
+body[data-role="admin"] .ai-admin-composer-meta {
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+@media (max-width: 1200px) {
+    body[data-role="admin"] .panel-admin[data-admin-panel="dashboard"] {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    body[data-role="admin"] .ringkasan-stok-admin {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    body[data-role="admin"] .panel-admin[data-admin-panel="dashboard"] > .grafik-terlaris-admin {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 900px) {
+    body[data-role="admin"] .panel-admin[data-admin-panel="analisis"] > .kartu-ringkasan-admin {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    body[data-role="admin"] .panel-admin[data-admin-panel="dashboard"],
+    body[data-role="admin"] .panel-admin[data-admin-panel="analisis"] {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    body[data-role="admin"] .panel-admin[data-admin-panel="dashboard"] > .grafik-terlaris-admin,
+    body[data-role="admin"] .panel-admin[data-admin-panel="analisis"] > .grafik-kontribusi-admin {
+        grid-column: auto;
+    }
+
+    body[data-role="admin"] .panel-admin[data-admin-panel="analisis"] > .kartu-ringkasan-admin {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    body[data-role="admin"] .ringkasan-stok-admin {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    body[data-role="admin"] .ringkasan-stok-admin article {
+        min-height: 100px;
+        padding: 12px 10px;
+    }
+
+    body[data-role="admin"] .ringkasan-stok-admin article p {
+        font-size: 11px;
+    }
+
+    body[data-role="admin"] .admin-filter-row {
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    body[data-role="admin"] .admin-filter-row label,
+    body[data-role="admin"] .admin-filter-row button {
+        flex: 1 1 100%;
+        max-width: none;
+    }
+
+    body[data-role="admin"] .ai-admin-card {
+        height: calc(100dvh - 145px);
+        min-height: 430px;
+    }
+
+    body[data-role="admin"] .riwayat-ai-admin {
+        min-height: 130px;
+        padding: 16px 12px;
+    }
+
+    body[data-role="admin"] .pesan-ai-admin {
+        max-width: 95%;
+    }
+
+    body[data-role="admin"] .ai-admin-suggestions {
+        padding: 0 12px 12px;
+    }
+
+    body[data-role="admin"] .ai-admin-suggestions > div {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 5px;
+        scrollbar-width: thin;
+    }
+
+    body[data-role="admin"] .ai-admin-suggestions button {
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+
+    body[data-role="admin"] .form-ai-assistant-admin {
+        padding: 12px;
     }
 }

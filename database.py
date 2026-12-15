@@ -1300,7 +1300,8 @@ def get_ringkasan_omzet_7_hari(rentang=None):
             """
             SELECT
                 COUNT(*) AS jumlah_transaksi,
-                COALESCE(SUM(total), 0) AS total_omzet
+                COALESCE(SUM(total), 0) AS total_omzet,
+                COALESCE(AVG(total), 0) AS rata_rata_transaksi
             FROM transaksi
             WHERE tanggal >= %s
             AND tanggal < %s

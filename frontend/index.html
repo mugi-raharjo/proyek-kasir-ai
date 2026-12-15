@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kasir AI Store</title>
-    <link rel="stylesheet" href="./style.css?v=20261214-admin-ui">
+    <link rel="stylesheet" href="./style.css?v=admin-ai-metrics-1">
 </head>
 <body>
 
@@ -419,7 +419,7 @@
                 <p id="status-dashboard-admin" role="status" aria-live="polite"></p>
                 <div class="grafik-admin"><canvas id="grafik-omzet-admin" aria-label="Grafik omzet harian"></canvas></div>
                 <div class="grafik-admin"><canvas id="grafik-transaksi-admin" aria-label="Grafik transaksi harian"></canvas></div>
-                <div class="grafik-admin"><canvas id="grafik-terlaris-admin" aria-label="Grafik produk terlaris"></canvas></div>
+                <div class="grafik-admin grafik-terlaris-admin"><canvas id="grafik-terlaris-admin" aria-label="Grafik produk terlaris"></canvas></div>
                 <div class="dashboard-detail-grid">
                     <section>
                         <h4>Stok terendah</h4>
@@ -445,15 +445,17 @@
                     role="status"
                     aria-live="polite"
                 ></p>
-                <label class="pencarian-admin" for="pencarian-produk-admin">
-                    Cari produk
-                    <input
-                        id="pencarian-produk-admin"
-                        type="search"
-                        placeholder="Ketik nama produk"
-                        autocomplete="off"
-                    >
-                </label>
+                <div class="admin-filter-row">
+                    <label class="pencarian-admin" for="pencarian-produk-admin">
+                        Cari produk
+                        <input
+                            id="pencarian-produk-admin"
+                            type="search"
+                            placeholder="Ketik nama produk"
+                            autocomplete="off"
+                        >
+                    </label>
+                </div>
                 <form id="form-produk-admin">
                     <input id="id-produk-edit-admin" type="hidden">
                     <fieldset class="form-admin-terkunci" disabled>
@@ -490,7 +492,7 @@
                         <button id="simpan-produk-admin" type="submit">
                             Tambah produk
                         </button>
-                        <button id="batal-edit-produk-admin" type="button" disabled>
+                        <button id="batal-edit-produk-admin" type="button" hidden disabled>
                             Batal edit
                         </button>
                     </fieldset>
@@ -525,6 +527,24 @@
                     role="status"
                     aria-live="polite"
                 ></p>
+                <div class="kartu-ringkasan-admin ringkasan-stok-admin">
+                    <article>
+                        <p>Produk aktif</p>
+                        <strong id="jumlah-produk-stok-admin">—</strong>
+                    </article>
+                    <article>
+                        <p>Total persediaan aktif</p>
+                        <strong id="jumlah-persediaan-stok-admin">—</strong>
+                    </article>
+                    <article>
+                        <p>Stok rendah (≤ 5)</p>
+                        <strong id="jumlah-stok-rendah-stok-admin">—</strong>
+                    </article>
+                    <article>
+                        <p>Stok habis</p>
+                        <strong id="jumlah-stok-habis-admin">—</strong>
+                    </article>
+                </div>
                 <form id="form-stok-admin">
                     <fieldset class="form-admin-terkunci" disabled>
                         <legend>Penyesuaian stok</legend>
@@ -544,20 +564,36 @@
                                 required
                             >
                         </label>
-                        <button type="submit" value="tambah">Tambah stok</button>
-                        <button type="submit" value="kurangi">Kurangi stok</button>
+                        <button type="submit" name="operasi" value="tambah">Tambah stok</button>
+                        <button type="submit" name="operasi" value="kurangi">Kurangi stok</button>
                     </fieldset>
                 </form>
+                <div class="tabel-admin-wrapper">
+                    <table class="tabel-admin">
+                        <thead>
+                            <tr>
+                                <th scope="col">Produk</th>
+                                <th scope="col">Stok saat ini</th>
+                                <th scope="col">Kondisi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="daftar-stok-admin">
+                            <tr><td colspan="3">Data stok belum dimuat.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
             </section>
 
             <section class="panel-admin" data-admin-panel="transaksi" hidden>
                 <h3>Riwayat Transaksi</h3>
-                <label>Dari tanggal <input id="filter-transaksi-dari-admin" type="date"></label>
-                <label>Sampai tanggal <input id="filter-transaksi-sampai-admin" type="date"></label>
-                <label>Cari ID atau produk <input id="filter-transaksi-cari-admin" type="search" maxlength="100"></label>
-                <button id="tombol-refresh-riwayat-admin" type="button">
-                    Muat ulang
-                </button>
+                <div class="admin-filter-row">
+                    <label>Dari tanggal <input id="filter-transaksi-dari-admin" type="date"></label>
+                    <label>Sampai tanggal <input id="filter-transaksi-sampai-admin" type="date"></label>
+                    <label>Cari ID atau produk <input id="filter-transaksi-cari-admin" type="search" maxlength="100"></label>
+                    <button id="tombol-refresh-riwayat-admin" type="button">
+                        Muat ulang
+                    </button>
+                </div>
                 <p id="status-riwayat-admin" role="status" aria-live="polite"></p>
                 <p id="ringkasan-riwayat-admin" class="catatan-admin"></p>
                 <div class="tabel-admin-wrapper">
@@ -583,11 +619,13 @@
 
             <section class="panel-admin" data-admin-panel="analisis" hidden>
                 <h3>Analisis Penjualan</h3>
-                <label>Dari tanggal <input id="filter-analisis-dari-admin" type="date"></label>
-                <label>Sampai tanggal <input id="filter-analisis-sampai-admin" type="date"></label>
-                <button id="tombol-muat-analisis-admin" type="button">
-                    Muat analisis
-                </button>
+                <div class="admin-filter-row">
+                    <label>Dari tanggal <input id="filter-analisis-dari-admin" type="date"></label>
+                    <label>Sampai tanggal <input id="filter-analisis-sampai-admin" type="date"></label>
+                    <button id="tombol-muat-analisis-admin" type="button">
+                        Muat analisis
+                    </button>
+                </div>
                 <p id="status-analisis-admin" role="status" aria-live="polite"></p>
                 <p id="perbandingan-analisis-admin" class="catatan-admin"></p>
                 <div class="kartu-ringkasan-admin">
@@ -598,9 +636,9 @@
                 </div>
                 <div class="grafik-admin"><canvas id="grafik-analisis-omzet-admin" aria-label="Grafik omzet harian"></canvas></div>
                 <div class="grafik-admin"><canvas id="grafik-analisis-transaksi-admin" aria-label="Grafik transaksi harian"></canvas></div>
-                <div class="grafik-admin"><canvas id="grafik-kontribusi-admin" aria-label="Grafik pendapatan per produk"></canvas></div>
+                <div class="grafik-admin grafik-kontribusi-admin"><canvas id="grafik-kontribusi-admin" aria-label="Grafik pendapatan per produk"></canvas></div>
                 <h4>Penjualan per produk</h4>
-                <div class="tabel-admin-wrapper">
+                <div class="tabel-admin-wrapper tabel-analisis-admin">
                     <table class="tabel-admin">
                         <thead><tr><th>Produk</th><th>Unit terjual</th><th>Pendapatan</th></tr></thead>
                         <tbody id="analisis-produk-admin"><tr><td colspan="3">Analisis belum dimuat.</td></tr></tbody>
@@ -612,8 +650,10 @@
 
             <section class="panel-admin" data-admin-panel="pengguna" hidden>
                 <h3>Manajemen Pengguna</h3>
-                <label>Cari akun <input id="pencarian-pengguna-admin" type="search" maxlength="100"></label>
-                <button id="tombol-refresh-pengguna-admin" type="button">Muat akun</button>
+                <div class="admin-filter-row">
+                    <label>Cari akun <input id="pencarian-pengguna-admin" type="search" maxlength="100"></label>
+                    <button id="tombol-refresh-pengguna-admin" type="button">Muat akun</button>
+                </div>
                 <p id="status-pengguna-admin" role="status" aria-live="polite"></p>
                 <form id="form-pengguna-admin">
                     <fieldset class="form-admin-terkunci" disabled>
@@ -637,15 +677,19 @@
                 <section aria-labelledby="judul-manajemen-kasir">
                     <h4 id="judul-manajemen-kasir">Manajemen Akun Kasir</h4>
                     <p>Akun kasir yang memiliki riwayat transaksi dinonaktifkan, bukan dihapus.</p>
-                    <label for="pencarian-kasir-admin">Cari kasir</label>
-                    <input id="pencarian-kasir-admin" type="search" maxlength="100">
-                    <label for="filter-status-kasir-admin">Status akun</label>
-                    <select id="filter-status-kasir-admin">
-                        <option value="">Semua status</option>
-                        <option value="true">Aktif</option>
-                        <option value="false">Nonaktif</option>
-                    </select>
-                    <button id="tombol-refresh-kasir-admin" type="button">Muat kasir</button>
+                    <div class="admin-filter-row">
+                        <label>Cari kasir
+                            <input id="pencarian-kasir-admin" type="search" maxlength="100">
+                        </label>
+                        <label>Status akun
+                            <select id="filter-status-kasir-admin">
+                                <option value="">Semua status</option>
+                                <option value="true">Aktif</option>
+                                <option value="false">Nonaktif</option>
+                            </select>
+                        </label>
+                        <button id="tombol-refresh-kasir-admin" type="button">Muat kasir</button>
+                    </div>
                     <form id="form-kasir-admin">
                         <fieldset class="form-admin-terkunci" disabled>
                             <legend>Tambah akun kasir</legend>
@@ -739,7 +783,7 @@
         </section>
     </main>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" crossorigin="anonymous"></script>
-    <script src="./script.js?v=20261214-admin-ui"></script>
+    <script src="./script.js?v=admin-ai-metrics-1"></script>
 
 </body>
 </html>
