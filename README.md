@@ -10,7 +10,63 @@ Proyek ini ditujukan untuk membantu operasional toko: kasir dapat memproses penj
 
 ## Tampilan aplikasi
 
-Belum ada screenshot aplikasi yang dilacak di repository ini. README ini tidak menyertakan path gambar yang belum tersedia.
+Screenshot berikut berasal dari aplikasi dan disusun berdasarkan area fitur. Gambar ditampilkan dengan rasio aslinya dan mengikuti lebar konten README.
+
+### Dashboard Admin
+
+Ringkasan operasional dan tampilan dashboard Admin.
+
+![Dashboard Admin](docs/screenshots/dashboard-admin.png)
+
+![Dashboard Admin — grafik dan ringkasan analisis](docs/screenshots/dashboard-admin2.png)
+
+### Manajemen Produk, Stok, dan Pengguna
+
+Tampilan pengelolaan katalog, persediaan, serta akun pengguna dan kasir.
+
+![Manajemen produk](docs/screenshots/manajemen-produk.png)
+
+![Manajemen stok](docs/screenshots/manajement-stok.png)
+
+![Manajemen pengguna — tampilan 1](docs/screenshots/manajemen-pengguna1.png)
+
+![Manajemen pengguna — tampilan 2](docs/screenshots/manajemen-pengguna2.png)
+
+### Analisis dan Prediksi Penjualan
+
+Visualisasi analisis penjualan dan hasil estimasi penjualan.
+
+![Analisis penjualan](docs/screenshots/analisis-penjualan.png)
+
+![Prediksi penjualan](docs/screenshots/prediksi-penjualan.png)
+
+### Rekomendasi Produk
+
+Hasil rekomendasi produk berdasarkan pola transaksi.
+
+![Rekomendasi produk](docs/screenshots/rekomendasi-produk.png)
+
+### AI Assistant
+
+Antarmuka AI Assistant pada area Admin dan kasir.
+
+![AI Assistant Admin](docs/screenshots/ai-assistant-admin.png)
+
+![AI Assistant kasir](docs/screenshots/ai-assistant-kasir.png)
+
+### Aplikasi Kasir dan Transaksi
+
+Urutan tampilan kasir dari katalog produk, keranjang dan pembayaran, checkout berhasil beserta struk, hingga riwayat transaksi.
+
+![Katalog produk kasir](docs/screenshots/transaksi-kasir1.png)
+
+![Keranjang kasir: Pensil, total Rp3.000, pembayaran Rp5.000](docs/screenshots/transaksi-kasir2.png)
+
+![Checkout berhasil dan struk transaksi](docs/screenshots/tampilan-kasir-co.png)
+
+![Riwayat transaksi](docs/screenshots/riwayat-transaksi.png)
+
+![Riwayat transaksi kasir](docs/screenshots/riwayat-transaksi-kasir.png)
 
 ## Fitur
 
@@ -127,6 +183,8 @@ proyek-kasir-ai/
 ├── test_validasi_database.py
 └── test_validasi_transaksi.py
 ```
+
+Folder `docs/screenshots/` berisi 17 gambar yang tersedia di worktree, tetapi saat ini belum dilacak Git. README menampilkan 16 di antaranya; `transaksi-kasir3.png` tidak ditampilkan karena memperlihatkan keranjang kosong dan tidak menambahkan informasi berbeda. Karena daftar di atas khusus file terlacak, folder tersebut tidak dicantumkan sebagai bagian dari pohon tracked. Agar gambar juga tersedia saat README dibuka di GitHub, aset screenshot perlu ikut ditambahkan ke repository.
 
 `main.py` menyediakan alur kasir berbasis terminal; UI web menggunakan `frontend/` dan `api.py`. Modul `machine_learning/prediksi_penjualan.py` adalah eksperimen Random Forest terpisah; endpoint prediksi aplikasi saat ini memakai moving average di `machine_learning/prediksi_produk.py`.
 
